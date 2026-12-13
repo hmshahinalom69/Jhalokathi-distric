@@ -296,95 +296,12 @@ form input:focus,form select:focus,form textarea:focus{border-color:#059669!impo
 
 
 
-/* AI ASSISTANT — local smart search over app data (no API key) */
-var AI_GREETED=false;
-function aiToggle(open){var p=$('aipanel');var on=open!==undefined?open:!p.classList.contains('on');
- p.classList.toggle('on',on);
- if(on&&!AI_GREETED){AI_GREETED=true;aiBot('আসসালামু আলাইকুম! 🤖 আমি আমাদের ঝালকাঠির AI সহকারী।\nডাক্তার, বাস কাউন্টার, থানা, হাসপাতাল, রক্তদান, ইউনিয়ন — যা খুঁজছেন লিখুন, অ্যাপের তথ্য থেকে নম্বরসহ বের করে দেব।\nনতুন তথ্য দিতে চাইলে লিখুন: “তথ্য যোগ করতে চাই”।')}
- if(on)setTimeout(function(){$('aiq').focus()},80)}
-function aiMode(m){if(m==='add'){aiMe('📝 তথ্য আপডেট/যোগ করতে চাই');setTimeout(function(){aiSubmitForm('')},200)}else{aiMe('🔍 খুঁজে দিন');aiBot('কি খুঁজছেন লিখুন — যেমন “নলছিটি থানার নম্বর”, “শ্যামলী বাস কাউন্টার”, “ডাক্তারের নম্বর”। নিচের ঘরে লিখে পাঠান 👇');setTimeout(function(){$('aiq').focus()},80)}}
-function aiScroll(){var m=$('aimsgs');m.scrollTop=m.scrollHeight}
-function aiBot(html,isHtml){var d=document.createElement('div');d.className='aimsg bot';
- if(isHtml)d.innerHTML=html;else d.textContent=html;$('aimsgs').appendChild(d);aiScroll();return d}
-function aiMe(t){var d=document.createElement('div');d.className='aimsg me';d.textContent=t;$('aimsgs').appendChild(d);aiScroll()}
-function aiNorm(t){var bn={'০':'0','১':'1','২':'2','৩':'3','৪':'4','৫':'5','৬':'6','৭':'7','৮':'8','৯':'9'};
- return String(t||'').toLowerCase().replace(/[০-৯]/g,function(d){return bn[d]})}
-var AI_SYN={doctor:['ডাক্তার','চিকিৎসক','doctor','specialist','বিশেষজ্ঞ','সিরিয়াল'],hospital:['হাসপাতাল','hospital','ক্লিনিক','clinic'],bus:['বাস','কাউন্টার','bus','শ্যামলী','লাবিবা','সাকুরা','হানিফ','টিকিট'],boat:['লঞ্চ','নৌকা','launch','ঘাট','স্টিমার'],blood:['রক্ত','blood','রক্তদান','ডোনার'],police:['থানা','পুলিশ','police','oc','ওসি','ডিউটি'],fire:['ফায়ার','fire','আগুন'],emergency:['জরুরি','জরুরী','emergency','999','৯৯৯','হটলাইন'],bank:['ব্যাংক','bank','শাখা'],lawyer:['আইনজীবী','উকিল','lawyer','advocate'],court:['আদালত','জজ','court','ম্যাজিস্ট্রেট'],education:['স্কুল','কলেজ','মাদ্রাসা','শিক্ষা','school','college'],officers:['কর্মকর্তা','dc','ডিসি','uno','ইউএনও','sp','এসপি','অফিসার'],diagnostic:['ডায়াগনস্টিক','টেস্ট','ল্যাব','diagnostic'],hotel:['হোটেল','hotel','থাকার'],restaurant:['রেস্টুরেন্ট','খাবার','restaurant'],electricity:['বিদ্যুৎ','electric','পল্লী বিদ্যুৎ'],courier:['কুরিয়ার','courier','পার্সেল'],car:['গাড়ি','কার','car','রেন্ট'],places:['দর্শনীয়','ঘুরতে','বেড়াতে','পর্যটন','places'],representative:['এমপি','জনপ্রতিনিধি','সংসদ','mp'],notable:['বিখ্যাত','notable'],history:['ইতিহাস','history'],help:['অ্যাম্বুলেন্স','ambulance','সহায়তা']};
-function aiIntent(q){var best=null,bs=0;Object.keys(AI_SYN).forEach(function(k){AI_SYN[k].forEach(function(w){if(q.indexOf(w)>-1&&w.length>bs){bs=w.length;best=k}})});return best}
-function aiSearch(raw){
- var q=aiNorm(raw),intent=aiIntent(q);
- var stop=['নম্বর','নাম্বার','দাও','দিন','চাই','আছে','কোথায়','কি','কী','এর','তে','আমি','আমাকে','খুঁজছি','বলুন','please','number','phone','মোবাইল','যোগাযোগ','তথ্য'];
- var toks=q.split(/[\s,।?]+/).filter(function(t){return t.length>1&&stop.indexOf(t)<0});
- var idx=buildIdx().slice();
- /* add upazila offices/banks + unions detail */
- if(typeof UPAEXTRA!=='undefined')Object.keys(UPAEXTRA).forEach(function(i){var u=UPAZILA[i];
-  (UPAEXTRA[i].offices||[]).forEach(function(o){idx.push({t:o[0]+' — '+o[1],d:u.name+' উপজেলা সরকারি অফিস',ph:o[2]||'',cat:'officers',label:u.name+' অফিস'})});
-  (UPAEXTRA[i].banks||[]).forEach(function(b){idx.push({t:b[0],d:(b[1]||u.name)+' ব্যাংক শাখা',ph:b[2]||'',cat:'banks',label:u.name+' ব্যাংক'})})});
- UPAZILA.forEach(function(u,i){u.unions.forEach(function(x){idx.push({t:x[0]+' ইউনিয়ন',d:u.name+' উপজেলা · সচিব: '+x[4]+' · সাবেক চেয়ারম্যান: '+x[2],ph:x[5]||x[3]||'',cat:'union',upa:i,label:u.name})})});
- var scored=[];
- idx.forEach(function(x){var hay=aiNorm(x.t+' '+(x.d||'')+' '+(x.ph||'')+' '+(x.label||'')),sc=0;
-  if(intent&&x.cat===intent)sc+=6;
-  toks.forEach(function(t){if(hay.indexOf(t)>-1)sc+=t.length>3?4:2});
-  if(q.length>3&&hay.indexOf(q)>-1)sc+=8;
-  if(sc>0)scored.push([sc,x])});
- scored.sort(function(a,b){return b[0]-a[0]});
- var seen={},out=[];
- scored.forEach(function(p){var k=p[1].t+'|'+(p[1].ph||'');if(seen[k]||out.length>=5)return;seen[k]=1;out.push(p[1])});
- return {intent:intent,hits:out}}
-function aiCard(x){var ph=String(x.ph||'').replace(/[^0-9+]/g,'');
- var open=x.upa!==undefined?'<button onclick="aiToggle(false);openUpa('+x.upa+')">📍 উপজেলা দেখুন</button>'
-  :(x.cat&&CATS.some(function(c){return c[0]===x.cat})?'<button onclick="aiToggle(false);openCat(\''+x.cat+'\')">📂 বিভাগ খুলুন</button>':'');
- return '<div class="aicard"><b>'+esc(x.t)+'</b><p>'+esc((x.d||x.label||'').slice(0,180))+'</p>'
-  +(ph?'<a href="tel:'+ph+'">📞 কল '+esc(bn(ph))+'</a>':'')+open+'</div>'}
-function aiAnswer(raw){
- var q=aiNorm(raw);
- if(/^(হাই|হ্যালো|আসসালামু|hello|hi)\b/.test(q)){aiBot('আসসালামু আলাইকুম! 😊 কি খুঁজছেন বলুন — যেমন “রাজাপুর থানার নম্বর” বা “শ্যামলী বাস কাউন্টার”।');return}
- if(q.indexOf('তথ্য যোগ')>-1||q.indexOf('add info')>-1||q.indexOf('তথ্য দিতে')>-1||q.indexOf('তথ্য দিব')>-1){aiSubmitForm(raw);return}
- if(q.indexOf('ধন্যবাদ')>-1){aiBot('আপনাকেও ধন্যবাদ! 🙏 আর কিছু লাগলে বলুন।');return}
- var r=aiSearch(raw);
- if(!r.hits.length){aiBot('দুঃখিত, অ্যাপের তথ্যে এটা পাইনি। 😔\nঅন্য নামে লিখে দেখুন, অথবা তথ্যটা জানা থাকলে “তথ্য যোগ করতে চাই” লিখুন — আমি জমা নিয়ে অ্যাপে যোগের ব্যবস্থা করব।');return}
- var c=r.intent?CATS.filter(function(x){return x[0]===r.intent})[0]:null;
- aiBot('খুঁজে পেয়েছি'+(c?' '+c[2]+' '+c[1]+' বিভাগে':'')+' — নিচে দেখুন 👇\n'+r.hits.map(aiCard).join(''),true)}
-function aiSubmitForm(raw){
- var ph=(aiNorm(raw).match(/01[3-9][0-9]{8}/)||[''])[0];
- var opts=CATS.filter(function(c){return c[0]!=='ledger'}).map(function(c){return '<option value="'+esc(c[1])+'">'+c[2]+' '+esc(c[1])+'</option>'}).join('');
- aiBot('খুব ভালো! 📝 নিচের ছোট form-এ তথ্য দিন। জমা দিলে তথ্য সরাসরি আমাদের কাছে যাবে, যাচাই করে অ্যাপে যোগ করা হবে।'
- +'<form class="aiform" onsubmit="return aiSubmitSend(event)">'
- +'<select id="ai-s-cat"><option value="">বিভাগ বেছে নিন</option>'+opts+'<option>অন্যান্য</option></select>'
- +'<input id="ai-s-title" placeholder="তথ্যের নাম / শিরোনাম *">'
- +'<input id="ai-s-phone" placeholder="তথ্যের ফোন নম্বর" value="'+ph+'">'
- +'<input id="ai-s-address" placeholder="ঠিকানা">'
- +'<textarea id="ai-s-details" rows="2" placeholder="বিস্তারিত তথ্য"></textarea>'
- +'<input id="ai-s-name" placeholder="আপনার নাম *">'
- +'<input id="ai-s-myphone" placeholder="আপনার মোবাইল নম্বর *">'
- +'<button type="submit">📨 তথ্য জমা দিন</button></form>'
- +'<p style="font-size:12px;color:#6b7280">বড় form চাইলে: <a href="#" onclick="aiToggle(false);openSubmit();return false">তথ্য যোগ করুন পেজ খুলুন</a></p>',true)}
-function aiSubmitSend(e){e.preventDefault();
- var d={category:$('ai-s-cat').value,title:$('ai-s-title').value.trim(),phone:$('ai-s-phone').value.trim(),
- address:$('ai-s-address').value.trim(),details:$('ai-s-details').value.trim(),
- name:$('ai-s-name').value.trim(),myphone:$('ai-s-myphone').value.trim()};
- if(!d.category||!d.title||!d.name||!validBdMobile(d.myphone)){aiBot('⚠️ বিভাগ, তথ্যের নাম, আপনার নাম আর সঠিক ১১ সংখ্যার মোবাইল নম্বর দিন।');return false}
- aiBot('⏳ তথ্য পাঠানো হচ্ছে…');
- fetch('https://formsubmit.co/ajax/hmshahinalom69@gmail.com',{method:'POST',
-  headers:{'Content-Type':'application/json','Accept':'application/json'},
-  body:JSON.stringify({'_subject':'আমাদের ঝালকাঠি — নতুন তথ্য','_template':'table','_captcha':'false',
-   'বিভাগ':d.category,'তথ্যের নাম':d.title,'ফোন':d.phone||'—','ঠিকানা':d.address||'—','বিস্তারিত':d.details||'—',
-   'পাঠানো ব্যক্তির নাম':d.name,'পাঠানো ব্যক্তির ফোন':d.myphone,'পাঠানো ব্যক্তির ইমেইল':'— (AI সহকারী থেকে)'})})
- .then(function(r){return r.json()}).then(function(res){
-  if(res&&(res.success===true||res.success==='true'))aiBot('✅ ধন্যবাদ '+d.name+'! আপনার তথ্য পৌঁছেছে। যাচাই করে শীঘ্রই অ্যাপে যোগ করা হবে, আর “তথ্য দিয়েছেন যারা” তালিকায় আপনার নাম উঠবে। 🙏');
-  else aiBot('⚠️ পাঠানো যায়নি। “তথ্য যোগ করুন” পেজ থেকে WhatsApp-এ পাঠান।')})
- .catch(function(){aiBot('⚠️ ইন্টারনেট সমস্যায় পাঠানো যায়নি। আবার চেষ্টা করুন।')});
- return false}
-function aiAsk(t){aiMe(t);setTimeout(function(){aiAnswer(t)},220)}
-function aiSend(e){e.preventDefault();var v=$('aiq').value.trim();if(!v)return false;$('aiq').value='';aiAsk(v);return false}
-
-/* PRESS ANIMATION FIX v3 */
 .press-host{position:relative!important;overflow:hidden!important}
 .press-anim{animation:pressFlash .55s cubic-bezier(.34,1.56,.64,1) both!important;z-index:5}
 .press-anim .ic,.press-anim .bi{animation:pressIcon .55s cubic-bezier(.34,1.8,.64,1) both!important;display:inline-block}
 @keyframes pressFlash{0%{transform:scale(1)}25%{transform:scale(.88) rotate(-1.5deg);background:linear-gradient(135deg,#facc15,#f97316 55%,#ef4444)!important;color:#fff!important;box-shadow:0 0 0 5px rgba(250,204,21,.65),0 14px 34px rgba(239,68,68,.45)!important;filter:saturate(1.5) brightness(1.12)}55%{transform:scale(1.06) rotate(1deg);background:linear-gradient(135deg,#6ee7b7,#fde68a,#fda4af)!important;color:#064e3b!important}100%{transform:scale(1)}}
 @keyframes pressIcon{0%{transform:scale(1)}35%{transform:scale(1.45) rotate(-10deg)}65%{transform:scale(.85) rotate(8deg)}100%{transform:scale(1)}}
-.ripple2{position:absolute;border-radius:50%;pointer-events:none;background:radial-gradient(circle,rgba(255,255,255,.95) 0%,rgba(250,204,21,.75) 35%,rgba(239,68,68,.45) 60%,transparent 72%);transform:translate(-50%,-50%) scale(0);animation:rip2 .6s ease-out forwards;z-index:99}
+.ripple2{position:absolute;border-radius:50%;pointer-events:none;background:radial-gradient(circle,rgba(255,255,255,.85) 0%,rgba(250,204,21,.45) 40%,transparent 70%);transform:translate(-50%,-50%) scale(0);animation:rip2 .6s ease-out forwards;z-index:99}
 @keyframes rip2{to{transform:translate(-50%,-50%) scale(1);opacity:0}}
 button,a,.card,.icat,.svc,.upacard,.stat{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 
@@ -450,6 +367,9 @@ img{content-visibility:auto}
 .aiinput button{border:0;border-radius:999px;padding:0 18px;background:linear-gradient(135deg,#f97316,#dc2626);color:#fff;font-weight:800;font-family:inherit;cursor:pointer}
 .aiform input,.aiform select,.aiform textarea{width:100%;box-sizing:border-box;margin:5px 0;padding:10px;border:1px solid #a7f3d0;border-radius:11px;font-family:inherit}
 .aiform button{width:100%;padding:11px;border:0;border-radius:999px;background:linear-gradient(135deg,#f97316,#dc2626);color:#fff;font-weight:800;font-family:inherit;cursor:pointer}
+.submit-highlight.press-anim{animation:submitPress .45s ease both!important}
+@keyframes submitPress{0%{transform:scale(1)}35%{transform:scale(.97);filter:brightness(1.15)}100%{transform:scale(1)}}
+.press-host{isolation:isolate}
 </style></head><body>
 <div id="app">
 <header>
@@ -1020,7 +940,7 @@ function renderContributors(){
 }
 renderContributors();
 renderHome();renderSvc();renderUpa();if(location.hash&&location.hash.length>2)applyRoute();
-if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js?v=5',{updateViaCache:'none'}).catch(function(){})}
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js?v=6',{updateViaCache:'none'}).catch(function(){})}
 
 /* PRESS ANIMATION FIX v3: visible press + delayed navigation */
 (function(){
@@ -1030,7 +950,7 @@ if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js?v=5',{u
    var t=target(e);if(!t)return;
    t.classList.add('press-host');
    t.classList.remove('press-anim');void t.offsetWidth;t.classList.add('press-anim');
-   var r=t.getBoundingClientRect(),d=Math.max(r.width,r.height)*2.4,sp=document.createElement('span');
+   var r=t.getBoundingClientRect(),d=Math.min(240,Math.max(r.width,r.height)*1.6),sp=document.createElement('span');
    sp.className='ripple2';sp.style.width=sp.style.height=d+'px';
    sp.style.left=(e.clientX-r.left)+'px';sp.style.top=(e.clientY-r.top)+'px';
    t.appendChild(sp);
@@ -1044,4 +964,86 @@ if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js?v=5',{u
    setTimeout(function(){t.dataset.pressGo='1';t.click()},170);
  },true);
 })();
+/* AI ASSISTANT — local smart search over app data (no API key) */
+var AI_GREETED=false;
+function aiToggle(open){var p=$('aipanel');var on=open!==undefined?open:!p.classList.contains('on');
+ p.classList.toggle('on',on);
+ if(on&&!AI_GREETED){AI_GREETED=true;aiBot('আসসালামু আলাইকুম! 🤖 আমি আমাদের ঝালকাঠির AI সহকারী।\nডাক্তার, বাস কাউন্টার, থানা, হাসপাতাল, রক্তদান, ইউনিয়ন — যা খুঁজছেন লিখুন, অ্যাপের তথ্য থেকে নম্বরসহ বের করে দেব।\nনতুন তথ্য দিতে চাইলে লিখুন: “তথ্য যোগ করতে চাই”।')}
+ if(on)setTimeout(function(){$('aiq').focus()},80)}
+function aiMode(m){if(m==='add'){aiMe('📝 তথ্য আপডেট/যোগ করতে চাই');setTimeout(function(){aiSubmitForm('')},200)}else{aiMe('🔍 খুঁজে দিন');aiBot('কি খুঁজছেন লিখুন — যেমন “নলছিটি থানার নম্বর”, “শ্যামলী বাস কাউন্টার”, “ডাক্তারের নম্বর”। নিচের ঘরে লিখে পাঠান 👇');setTimeout(function(){$('aiq').focus()},80)}}
+function aiScroll(){var m=$('aimsgs');m.scrollTop=m.scrollHeight}
+function aiBot(html,isHtml){var d=document.createElement('div');d.className='aimsg bot';
+ if(isHtml)d.innerHTML=html;else d.textContent=html;$('aimsgs').appendChild(d);aiScroll();return d}
+function aiMe(t){var d=document.createElement('div');d.className='aimsg me';d.textContent=t;$('aimsgs').appendChild(d);aiScroll()}
+function aiNorm(t){var bn={'০':'0','১':'1','২':'2','৩':'3','৪':'4','৫':'5','৬':'6','৭':'7','৮':'8','৯':'9'};
+ return String(t||'').toLowerCase().replace(/[০-৯]/g,function(d){return bn[d]})}
+var AI_SYN={doctor:['ডাক্তার','চিকিৎসক','doctor','specialist','বিশেষজ্ঞ','সিরিয়াল'],hospital:['হাসপাতাল','hospital','ক্লিনিক','clinic'],bus:['বাস','কাউন্টার','bus','শ্যামলী','লাবিবা','সাকুরা','হানিফ','টিকিট'],boat:['লঞ্চ','নৌকা','launch','ঘাট','স্টিমার'],blood:['রক্ত','blood','রক্তদান','ডোনার'],police:['থানা','পুলিশ','police','oc','ওসি','ডিউটি'],fire:['ফায়ার','fire','আগুন'],emergency:['জরুরি','জরুরী','emergency','999','৯৯৯','হটলাইন'],bank:['ব্যাংক','bank','শাখা'],lawyer:['আইনজীবী','উকিল','lawyer','advocate'],court:['আদালত','জজ','court','ম্যাজিস্ট্রেট'],education:['স্কুল','কলেজ','মাদ্রাসা','শিক্ষা','school','college'],officers:['কর্মকর্তা','dc','ডিসি','uno','ইউএনও','sp','এসপি','অফিসার'],diagnostic:['ডায়াগনস্টিক','টেস্ট','ল্যাব','diagnostic'],hotel:['হোটেল','hotel','থাকার'],restaurant:['রেস্টুরেন্ট','খাবার','restaurant'],electricity:['বিদ্যুৎ','electric','পল্লী বিদ্যুৎ'],courier:['কুরিয়ার','courier','পার্সেল'],car:['গাড়ি','কার','car','রেন্ট'],places:['দর্শনীয়','ঘুরতে','বেড়াতে','পর্যটন','places'],representative:['এমপি','জনপ্রতিনিধি','সংসদ','mp'],notable:['বিখ্যাত','notable'],history:['ইতিহাস','history'],help:['অ্যাম্বুলেন্স','ambulance','সহায়তা']};
+function aiIntent(q){var best=null,bs=0;Object.keys(AI_SYN).forEach(function(k){AI_SYN[k].forEach(function(w){if(q.indexOf(w)>-1&&w.length>bs){bs=w.length;best=k}})});return best}
+function aiSearch(raw){
+ var q=aiNorm(raw),intent=aiIntent(q);
+ var stop=['নম্বর','নাম্বার','দাও','দিন','চাই','আছে','কোথায়','কি','কী','এর','তে','আমি','আমাকে','খুঁজছি','বলুন','please','number','phone','মোবাইল','যোগাযোগ','তথ্য'];
+ var toks=q.split(/[\s,।?]+/).filter(function(t){return t.length>1&&stop.indexOf(t)<0});
+ var idx=buildIdx().slice();
+ /* add upazila offices/banks + unions detail */
+ if(typeof UPAEXTRA!=='undefined')Object.keys(UPAEXTRA).forEach(function(i){var u=UPAZILA[i];
+  (UPAEXTRA[i].offices||[]).forEach(function(o){idx.push({t:o[0]+' — '+o[1],d:u.name+' উপজেলা সরকারি অফিস',ph:o[2]||'',cat:'officers',label:u.name+' অফিস'})});
+  (UPAEXTRA[i].banks||[]).forEach(function(b){idx.push({t:b[0],d:(b[1]||u.name)+' ব্যাংক শাখা',ph:b[2]||'',cat:'banks',label:u.name+' ব্যাংক'})})});
+ UPAZILA.forEach(function(u,i){u.unions.forEach(function(x){idx.push({t:x[0]+' ইউনিয়ন',d:u.name+' উপজেলা · সচিব: '+x[4]+' · সাবেক চেয়ারম্যান: '+x[2],ph:x[5]||x[3]||'',cat:'union',upa:i,label:u.name})})});
+ var scored=[];
+ idx.forEach(function(x){var hay=aiNorm(x.t+' '+(x.d||'')+' '+(x.ph||'')+' '+(x.label||'')),sc=0;
+  if(intent&&x.cat===intent)sc+=6;
+  toks.forEach(function(t){if(hay.indexOf(t)>-1)sc+=t.length>3?4:2});
+  if(q.length>3&&hay.indexOf(q)>-1)sc+=8;
+  if(sc>0)scored.push([sc,x])});
+ scored.sort(function(a,b){return b[0]-a[0]});
+ var seen={},out=[];
+ scored.forEach(function(p){var k=p[1].t+'|'+(p[1].ph||'');if(seen[k]||out.length>=5)return;seen[k]=1;out.push(p[1])});
+ return {intent:intent,hits:out}}
+function aiCard(x){var ph=String(x.ph||'').replace(/[^0-9+]/g,'');
+ var open=x.upa!==undefined?'<button onclick="aiToggle(false);openUpa('+x.upa+')">📍 উপজেলা দেখুন</button>'
+  :(x.cat&&CATS.some(function(c){return c[0]===x.cat})?'<button onclick="aiToggle(false);openCat(\''+x.cat+'\')">📂 বিভাগ খুলুন</button>':'');
+ return '<div class="aicard"><b>'+esc(x.t)+'</b><p>'+esc((x.d||x.label||'').slice(0,180))+'</p>'
+  +(ph?'<a href="tel:'+ph+'">📞 কল '+esc(bn(ph))+'</a>':'')+open+'</div>'}
+function aiAnswer(raw){
+ var q=aiNorm(raw);
+ if(/^(হাই|হ্যালো|আসসালামু|hello|hi)\b/.test(q)){aiBot('আসসালামু আলাইকুম! 😊 কি খুঁজছেন বলুন — যেমন “রাজাপুর থানার নম্বর” বা “শ্যামলী বাস কাউন্টার”।');return}
+ if(q.indexOf('তথ্য যোগ')>-1||q.indexOf('add info')>-1||q.indexOf('তথ্য দিতে')>-1||q.indexOf('তথ্য দিব')>-1){aiSubmitForm(raw);return}
+ if(q.indexOf('ধন্যবাদ')>-1){aiBot('আপনাকেও ধন্যবাদ! 🙏 আর কিছু লাগলে বলুন।');return}
+ var r=aiSearch(raw);
+ if(!r.hits.length){aiBot('দুঃখিত, অ্যাপের তথ্যে এটা পাইনি। 😔\nঅন্য নামে লিখে দেখুন, অথবা তথ্যটা জানা থাকলে “তথ্য যোগ করতে চাই” লিখুন — আমি জমা নিয়ে অ্যাপে যোগের ব্যবস্থা করব।');return}
+ var c=r.intent?CATS.filter(function(x){return x[0]===r.intent})[0]:null;
+ aiBot('খুঁজে পেয়েছি'+(c?' '+c[2]+' '+c[1]+' বিভাগে':'')+' — নিচে দেখুন 👇\n'+r.hits.map(aiCard).join(''),true)}
+function aiSubmitForm(raw){
+ var ph=(aiNorm(raw).match(/01[3-9][0-9]{8}/)||[''])[0];
+ var opts=CATS.filter(function(c){return c[0]!=='ledger'}).map(function(c){return '<option value="'+esc(c[1])+'">'+c[2]+' '+esc(c[1])+'</option>'}).join('');
+ aiBot('খুব ভালো! 📝 নিচের ছোট form-এ তথ্য দিন। জমা দিলে তথ্য সরাসরি আমাদের কাছে যাবে, যাচাই করে অ্যাপে যোগ করা হবে।'
+ +'<form class="aiform" onsubmit="return aiSubmitSend(event)">'
+ +'<select id="ai-s-cat"><option value="">বিভাগ বেছে নিন</option>'+opts+'<option>অন্যান্য</option></select>'
+ +'<input id="ai-s-title" placeholder="তথ্যের নাম / শিরোনাম *">'
+ +'<input id="ai-s-phone" placeholder="তথ্যের ফোন নম্বর" value="'+ph+'">'
+ +'<input id="ai-s-address" placeholder="ঠিকানা">'
+ +'<textarea id="ai-s-details" rows="2" placeholder="বিস্তারিত তথ্য"></textarea>'
+ +'<input id="ai-s-name" placeholder="আপনার নাম *">'
+ +'<input id="ai-s-myphone" placeholder="আপনার মোবাইল নম্বর *">'
+ +'<button type="submit">📨 তথ্য জমা দিন</button></form>'
+ +'<p style="font-size:12px;color:#6b7280">বড় form চাইলে: <a href="#" onclick="aiToggle(false);openSubmit();return false">তথ্য যোগ করুন পেজ খুলুন</a></p>',true)}
+function aiSubmitSend(e){e.preventDefault();
+ var d={category:$('ai-s-cat').value,title:$('ai-s-title').value.trim(),phone:$('ai-s-phone').value.trim(),
+ address:$('ai-s-address').value.trim(),details:$('ai-s-details').value.trim(),
+ name:$('ai-s-name').value.trim(),myphone:$('ai-s-myphone').value.trim()};
+ if(!d.category||!d.title||!d.name||!validBdMobile(d.myphone)){aiBot('⚠️ বিভাগ, তথ্যের নাম, আপনার নাম আর সঠিক ১১ সংখ্যার মোবাইল নম্বর দিন।');return false}
+ aiBot('⏳ তথ্য পাঠানো হচ্ছে…');
+ fetch('https://formsubmit.co/ajax/hmshahinalom69@gmail.com',{method:'POST',
+  headers:{'Content-Type':'application/json','Accept':'application/json'},
+  body:JSON.stringify({'_subject':'আমাদের ঝালকাঠি — নতুন তথ্য','_template':'table','_captcha':'false',
+   'বিভাগ':d.category,'তথ্যের নাম':d.title,'ফোন':d.phone||'—','ঠিকানা':d.address||'—','বিস্তারিত':d.details||'—',
+   'পাঠানো ব্যক্তির নাম':d.name,'পাঠানো ব্যক্তির ফোন':d.myphone,'পাঠানো ব্যক্তির ইমেইল':'— (AI সহকারী থেকে)'})})
+ .then(function(r){return r.json()}).then(function(res){
+  if(res&&(res.success===true||res.success==='true'))aiBot('✅ ধন্যবাদ '+d.name+'! আপনার তথ্য পৌঁছেছে। যাচাই করে শীঘ্রই অ্যাপে যোগ করা হবে, আর “তথ্য দিয়েছেন যারা” তালিকায় আপনার নাম উঠবে। 🙏');
+  else aiBot('⚠️ পাঠানো যায়নি। “তথ্য যোগ করুন” পেজ থেকে WhatsApp-এ পাঠান।')})
+ .catch(function(){aiBot('⚠️ ইন্টারনেট সমস্যায় পাঠানো যায়নি। আবার চেষ্টা করুন।')});
+ return false}
+function aiAsk(t){aiMe(t);setTimeout(function(){aiAnswer(t)},220)}
+function aiSend(e){e.preventDefault();var v=$('aiq').value.trim();if(!v)return false;$('aiq').value='';aiAsk(v);return false}
+
 </script></body></html>
