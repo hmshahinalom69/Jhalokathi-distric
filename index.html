@@ -342,13 +342,13 @@ img{content-visibility:auto}
 
 /* AI ASSISTANT */
 #aifab{position:fixed;right:max(10px,calc(50% - 250px));left:auto;bottom:calc(92px + env(safe-area-inset-bottom));z-index:96;max-width:min(340px,calc(100vw - 20px));border:1px solid rgba(255,255,255,.7);border-radius:999px;padding:12px 15px;color:#fff;font-weight:800;font-size:14px;line-height:1.25;text-align:center;font-family:inherit;background:linear-gradient(135deg,#065f46,#0ea5a4 55%,#7c3aed);box-shadow:0 10px 26px rgba(6,95,70,.38);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
-#aifab:active{transform:scale(.96);filter:brightness(1.15)}
+#aifab{transition:opacity .2s,transform .2s} #aifab.ai-open-hide{display:none!important;opacity:0;pointer-events:none;transform:translateY(16px) scale(.92)} #aifab:active{transform:scale(.96);filter:brightness(1.15)}
 #aivoice{margin-left:auto;background:rgba(255,255,255,.22);color:#fff;border:1px solid rgba(255,255,255,.45);border-radius:999px;padding:8px 10px;font-family:inherit;font-weight:800;font-size:12px;cursor:pointer;white-space:nowrap}
 #aivoice.on{background:#facc15;color:#713f12}
 #aimic{flex:0 0 auto;background:linear-gradient(135deg,#065f46,#0ea5a4)!important;padding:0 13px!important}
 #aimic.listening{background:linear-gradient(135deg,#dc2626,#f97316)!important;animation:micPulse 1s ease-in-out infinite}
 @keyframes micPulse{50%{transform:scale(1.07);box-shadow:0 0 0 7px rgba(220,38,38,.18)}}
-#aipanel{position:fixed;left:50%;transform:translate(-50%,24px);bottom:calc(78px + env(safe-area-inset-bottom));width:min(500px,calc(100% - 20px));height:min(620px,calc(100dvh - 110px));z-index:95;display:none;flex-direction:column;border-radius:24px;overflow:hidden;background:rgba(255,255,255,.9);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.75);box-shadow:0 24px 60px rgba(4,47,36,.35);opacity:0;transition:opacity .22s,transform .22s}
+#aipanel{position:fixed;left:50%;transform:translate(-50%,24px);bottom:calc(78px + env(safe-area-inset-bottom));width:min(500px,calc(100% - 20px));height:min(620px,calc(100dvh - 110px));z-index:97;display:none;flex-direction:column;border-radius:24px;overflow:hidden;background:rgba(255,255,255,.9);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.75);box-shadow:0 24px 60px rgba(4,47,36,.35);opacity:0;transition:opacity .22s,transform .22s}
 #aipanel.on{display:flex;opacity:1;transform:translate(-50%,0)}
 .aihead{background:linear-gradient(135deg,#065f46,#059669 55%,#0ea5a4);color:#fff;padding:14px 16px;display:flex;align-items:center;gap:10px}
 .aihead b{font-size:18px}.aihead small{display:block;opacity:.9;font-weight:600}
@@ -975,7 +975,7 @@ var AI_GREETED=false,AI_VOICE=false,AI_REC=null,AI_LISTENING=false;
 function aiToggle(open){var p=$('aipanel'),f=$('aifab');if(!p)return false;
  var on=open!==undefined?!!open:!p.classList.contains('on');
  p.classList.toggle('on',on);p.setAttribute('aria-hidden',on?'false':'true');
- if(f)f.setAttribute('aria-expanded',on?'true':'false');
+ if(f){f.setAttribute('aria-expanded',on?'true':'false');f.classList.toggle('ai-open-hide',on);f.style.display=on?'none':'';f.setAttribute('aria-hidden',on?'true':'false')}
  if(on&&!AI_GREETED){AI_GREETED=true;aiBot('আসসালামু আলাইকুম! 🤖 আমি AI Agent — Search & তথ্য আপডেট।\n🔍 Search: ডাক্তার, বাস কাউন্টার, থানা, হাসপাতাল, রক্তদান, ইউনিয়ন খুঁজে দেব।\n📝 তথ্য আপডেট: নতুন তথ্য জমা দিতে উপরের বাটন চাপুন।\n🎤 বাংলায় বলতে নিচের “বলুন” বাটন চাপুন।')}
  if(on)setTimeout(function(){var q=$('aiq');if(q)q.focus()},80);
  return false}
