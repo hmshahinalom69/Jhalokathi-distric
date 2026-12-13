@@ -455,7 +455,17 @@ img{content-visibility:auto}
 .unioncard b{font-size:17px;color:#064e3b;display:block}
 .unioncard small{color:#6b7280;display:block;margin-top:3px}
 .unioncard .vc{display:inline-block;margin-top:8px;background:#dcfce7;color:#065f46;font-weight:700;border-radius:999px;padding:3px 10px;font-size:13px}
-.villagegrid{display:flex;flex-wrap:wrap;gap:8px}
+.villagegrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.villagecard{background:linear-gradient(145deg,#ecfdf5,#fff);border:1px solid #a7f3d0;border-radius:18px;padding:14px 12px;box-shadow:0 4px 14px rgba(6,78,59,.07)}
+.villagecard .vic{font-size:28px;display:block}
+.villagecard b{display:block;color:#064e3b;font-size:16px;margin-top:4px}
+.villagecard small{color:#6b7280}
+@media(min-width:900px){.villagegrid{grid-template-columns:repeat(4,1fr)}}
+details.svc{margin:0 16px 16px;background:linear-gradient(135deg,#7f1d1d,#dc2626 60%,#f97316);color:#fff;border-radius:22px;padding:6px 18px;box-shadow:0 8px 22px rgba(127,29,29,.25)}
+details.svc summary{cursor:pointer;font-weight:800;font-size:19px;padding:14px 0;list-style:none}
+details.svc summary::-webkit-details-marker{display:none}
+details.svc .svcbody{background:#fff;color:#111827;border-radius:16px;padding:14px;margin:0 -6px 14px}
+@media(min-width:900px){details.svc{margin:0 36px 16px}}
 .vchip{background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46;border-radius:999px;padding:7px 12px;font-weight:600;font-size:14px}
 .ustats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin:12px 0}
 .ustat{background:#fff;border-radius:16px;padding:12px 8px;text-align:center;box-shadow:0 4px 14px rgba(6,78,59,.08)}
@@ -573,7 +583,7 @@ img{content-visibility:auto}
    <button onclick="openCat('bus')">🚌 বাস কাউন্টার</button><button onclick="openCat('doctor')">ডাক্তার</button><button onclick="openCat('police')">থানা</button><button onclick="openCat('blood')">রক্তদান</button><button onclick="openCat('hospital')">হাসপাতাল</button>
   </div>
   <div class="stats">
-   <div class="stat"><b>৪</b><small>উপজেলা · ৩২ ইউনিয়ন</small><button class="see" onclick="show('upazila')">দেখুন ›</button></div>
+   <div class="stat"><b>৪</b><small>উপজেলা → ইউনিয়ন → গ্রাম</small><button class="see" onclick="show('upazila')">দেখুন ›</button></div>
    <div class="stat"><b>৬.৬১ লক্ষ</b><small>জনসংখ্যা (২০২২)</small><button class="see" onclick="renderPop();show('population')">দেখুন ›</button></div>
    <div class="stat"><b>৩৬৭</b><small>শিক্ষা প্রতিষ্ঠান</small><button class="see" onclick="openCat('education')">দেখুন ›</button></div>
    <div class="stat"><b>৪</b><small>সরকারি হাসপাতাল ও স্বাস্থ্য কমপ্লেক্স</small><button class="see" onclick="openCat('hospital')">দেখুন ›</button></div>
@@ -583,7 +593,7 @@ img{content-visibility:auto}
 
 
  <div class="duo">
-   <button class="du" onclick="show('upazila')"><b>🗺️ উপজেলা ও ইউনিয়ন</b><small>৪ উপজেলা · ৩২ ইউনিয়ন — গ্রামসহ সব তথ্য</small></button>
+   <button class="du" onclick="openUpaInfoHub()"><b>🏛️ উপজেলা অনুযায়ী তথ্য</b><small>প্রশাসন · ব্যাংক · অফিস · ডাক্তার — উপজেলা/ইউনিয়ন হিসেবে তথ্য</small></button>
    <button class="da" onclick="openAtoZ()"><b>📚 ঝালকাঠি A to Z</b><small>ইতিহাস, নদী, মানুষ — সব তথ্য এক পেজে</small></button>
   </div>
   <button class="submit-highlight" onclick="openSubmit()" aria-label="তথ্য যোগ করুন">
@@ -596,7 +606,7 @@ img{content-visibility:auto}
 
  <section><h2>সব সেবা</h2><p class="ssub">আইকনে চাপ দিলেই ভিতরে সব তথ্য পাবেন।</p><div class="icongrid" id="homegrid"></div></section>
 
- <section><h2>উপজেলা</h2><p class="ssub">উপজেলায় চাপ দিলে সব ইউনিয়নের নম্বর পাবেন।</p><div class="upamini" id="homeupa"></div></section>
+ <section><h2>উপজেলা → ইউনিয়ন → গ্রাম</h2><p class="ssub">উপজেলায় চাপ দিন, তারপর ইউনিয়ন কার্ড, তারপর গ্রামের কার্ড।</p><div class="upamini" id="homeupa"></div></section>
 
 
 
@@ -660,25 +670,19 @@ img{content-visibility:auto}
 <div class="view" id="v-upazila">
  <div class="pagehead">
   <span class="pill"><i></i>ঝালকাঠি জেলা</span><div class="pinbg" style="position:absolute;right:-26px;top:18px;width:170px;height:170px;border-radius:44px;background:rgba(255,255,255,.10);transform:rotate(8deg);display:flex;align-items:center;justify-content:center;font-size:92px">📍</div>
-  <h1>ঝালকাঠির ৪টি উপজেলা</h1>
-  <p class="sub">প্রতিটি উপজেলার ইউনিয়ন, জনসংখ্যা, শিক্ষা, স্বাস্থ্যসেবা আর দর্শনীয় স্থানের তথ্য এক জায়গায়।</p>
-  <div class="stats">
-   <div class="stat"><b>৪</b><small>উপজেলা · ৩২ ইউনিয়ন</small><button class="see" onclick="document.getElementById('upalist').scrollIntoView({behavior:'smooth'})">দেখুন ›</button></div>
-   <div class="stat"><b>৬.৬১ লক্ষ</b><small>জনসংখ্যা (২০২২)</small><button class="see" onclick="renderPop();show('population')">দেখুন ›</button></div>
-   <div class="stat"><b>৩৬৭</b><small>শিক্ষা প্রতিষ্ঠান</small><button class="see" onclick="openCat('education')">দেখুন ›</button></div>
-   <div class="stat"><b>৪</b><small>সরকারি হাসপাতাল ও স্বাস্থ্য কমপ্লেক্স</small><button class="see" onclick="openCat('hospital')">দেখুন ›</button></div>
-  </div>
+  <h1>উপজেলা → ইউনিয়ন → গ্রাম</h1>
+  <p class="sub">শুধু এলাকার তথ্য: উপজেলা কার্ডে চাপ দিন → ইউনিয়ন কার্ড → গ্রামের কার্ড। প্রশাসন, ব্যাংকসহ বাকি তথ্য “উপজেলা অনুযায়ী তথ্য” কার্ডে।</p>
  </div>
  <div class="overlap">
   <div class="row"><span>🔍</span><input id="upaq" placeholder="উপজেলা, ইউনিয়ন বা স্থানের নাম" oninput="renderUpa()"></div>
   <div class="row"><span>⇅</span><select id="upasort" onchange="renderUpa()"><option value="name">নাম অনুযায়ী</option><option value="union">ইউনিয়ন সংখ্যা অনুযায়ী</option><option value="pop">জনসংখ্যা অনুযায়ী</option></select></div>
  </div>
- <section><h2>উপজেলাসমূহ</h2><p class="ssub" style="color:#047857;font-weight:600">৪ টি উপজেলা</p><div class="grid2" id="upalist"></div></section>
+ <section><h2>৪টি উপজেলা কার্ড</h2><p class="ssub" style="color:#047857;font-weight:600">৪ টি উপজেলা</p><div class="grid2" id="upalist"></div></section>
 </div>
 
 <!-- UPAZILA DETAIL -->
 <div class="view" id="v-upadetail">
- <div class="backbar"><button onclick="show('upazila')">← উপজেলা</button><h2 id="upatitle"></h2></div>
+ <div class="backbar"><button onclick="historyBack()">← ফিরুন</button><h2 id="upatitle"></h2></div>
  <div id="upainfo"></div>
 </div>
 
@@ -821,7 +825,7 @@ img{content-visibility:auto}
  <div style="display:flex;align-items:center;justify-content:space-between"><b style="font-size:24px"><span style="color:#047857">আমাদের</span> <span style="color:#dc2626">ঝালকাঠি</span></b><button class="icbtn" onclick="drawer(false)">✕</button></div>
  <h3>মেনু</h3>
  <button class="di" onclick="drawer(false);show('home')">🏠 হোম</button>
- <button class="di" onclick="drawer(false);show('upazila')">📍 উপজেলা ও ইউনিয়ন</button>
+ <button class="di" onclick="drawer(false);show('upazila')">📍 উপজেলা → ইউনিয়ন → গ্রাম</button>
  <button class="di" onclick="drawer(false);openAtoZ()">📚 ঝালকাঠি A to Z তথ্য</button>
  <button class="di" onclick="drawer(false);show('services')">⊞ সব সেবা</button>
  <button class="di" onclick="drawer(false);show('emergency')">🚨 জরুরি নম্বর</button>
@@ -857,12 +861,16 @@ function parseRoute(h){h=(h||'').replace(/^#\/?/,'');var p=h.split('/').filter(B
  if(p[0]==='cat'&&p[1])return{view:'cat',id:p[1],sub:p[2]};
  if(p[0]==='upazila'&&p[1]!==undefined&&p[1]!=='')return{view:'upa',i:parseInt(p[1],10),sec:p[2]};
  if(p[0]==='union'&&p[1]!==undefined)return{view:'union',i:parseInt(p[1],10),j:parseInt(p[2]||'0',10)};
+ if(p[0]==='geo'&&p[1]!==undefined)return{view:'geo',i:parseInt(p[1],10)};
+ if(p[0]==='upainfo')return{view:'upainfo'};
  return{view:p[0]}}
 function applyRoute(){var r=parseRoute(location.hash);restoring=true;
  try{
   if(r.view==='cat')openCat(r.id,r.sub);
   else if(r.view==='upa'&&UPAZILA[r.i])openUpa(r.i,r.sec);
   else if(r.view==='union'&&UPAZILA[r.i])openUnion(r.i,r.j);
+  else if(r.view==='geo'&&UPAZILA[r.i])openGeoUpa(r.i);
+  else if(r.view==='upainfo')openUpaInfoHub();
   else if(r.view==='population'){renderPop();show('population')}
   else if(['home','upazila','services','emergency','account','notice','submit','atoz'].indexOf(r.view)>-1)show(r.view);
   else show('home');
@@ -893,7 +901,7 @@ function renderAtoZ(){if(_atozDone)return;_atozDone=true;var h='';
    +'<div class="atozlinks">'+atozLink("renderPop();show('population')",'👥 উপজেলাভিত্তিক জনসংখ্যা','নারী-পুরুষ, খানা, সাক্ষরতা ›')+'</div>');
  h+=atozSec('🗺️','উপজেলা ও ইউনিয়ন','৪ উপজেলা, ৩২ ইউনিয়ন, ২ পৌরসভা, ৩৯৬ মৌজা, ৪৫৫ গ্রাম',
    atozCards('districtinfo',['উপজেলা: ঝালকাঠি সদর','উপজেলা: নলছিটি','উপজেলা: রাজাপুর','উপজেলা: কাঠালিয়া'])
-   +'<div class="atozlinks">'+UPAZILA.map(function(u,i){return atozLink('openUpa('+i+')','📍 '+esc(u.name),bn(u.unions.length)+'টি ইউনিয়ন · জনসংখ্যা '+esc(u.pop)+' ›')}).join('')+'</div>');
+   +'<div class="atozlinks">'+UPAZILA.map(function(u,i){return atozLink('openGeoUpa('+i+')','📍 '+esc(u.name),bn(u.unions.length)+'টি ইউনিয়ন · জনসংখ্যা '+esc(u.pop)+' ›')}).join('')+'</div>');
  h+=atozSec('🎓','শিক্ষা','জেলায় মোট ৩৬৭টি শিক্ষা প্রতিষ্ঠান (কলেজ ২৩, স্কুল-কলেজ ১৬, স্কুল ১৮৮, মাদ্রাসা ১২৪, কারিগরি ১৬)',
    '<div class="atozlinks">'+atozLink("openCat('education')",'🎓 সব শিক্ষা প্রতিষ্ঠান',bn(catCount('education'))+'টি তথ্য ›')+atozLink("openCat('teacher')",'👨‍🏫 শিক্ষক ও কোচিং','তালিকা দেখুন ›')+'</div>');
  h+=atozSec('🌾','অর্থনীতি, কৃষি ও শিল্প','পেয়ারা, শীতলপাটি, ধান ও নদীকেন্দ্রিক অর্থনীতি',atozCards('districtinfo',['অর্থনীতি: আয়ের উৎস','কৃষি ও ফসল','শিল্প ও কুটিরশিল্প','হাট-বাজার ও রপ্তানি']));
@@ -913,8 +921,9 @@ function svcCard(c){var n=c[0]==='ledger'?0:catCount(c[0]);
 function renderSvc(){var q=($('svcq').value||'').trim();
  var list=CATS.filter(function(c){return !q||c[1].indexOf(q)>-1});
  $('svcgrid').innerHTML=list.length?list.map(svcCard).join(''):'<p style="grid-column:1/-1;text-align:center;color:#777;padding:20px">কিছু পাওয়া যায়নি।</p>'}
-function upaCard(u,i){var cnt=bn(u.unions.length)+'টি ইউনিয়ন'+(u.poura?', '+bn(u.poura)+'টি পৌরসভা':'');
- return '<button class="upacard" onclick="openUpa('+UPAZILA.indexOf(u)+')"><div class="art" style="background:'+u.grad+'"><span class="num">'+bn(i+1)+'</span>'+u.art+'<span class="ov">'+cnt+'</span></div><div class="bd"><b>'+u.name+'</b><small>'+u.en+'</small><p>'+u.desc+'</p><span class="go">বিস্তারিত দেখুন →</span></div></button>'}
+function upaCard(u,i,mode){var cnt=bn(u.unions.length)+'টি ইউনিয়ন'+(u.poura?', '+bn(u.poura)+'টি পৌরসভা':'');
+ var fn=mode==='info'?'openUpa':'openGeoUpa',go=mode==='info'?'তথ্যের বিভাগ দেখুন →':'ইউনিয়ন কার্ড দেখুন →';
+ return '<button class="upacard" onclick="'+fn+'('+UPAZILA.indexOf(u)+')"><div class="art" style="background:'+u.grad+'"><span class="num">'+bn(i+1)+'</span>'+u.art+'<span class="ov">'+cnt+'</span></div><div class="bd"><b>'+u.name+'</b><small>'+u.en+'</small><p>'+u.desc+'</p><span class="go">'+go+'</span></div></button>'}
 function renderUpa(){var q=($('upaq').value||'').trim(),sort=$('upasort').value;
  var list=UPAZILA.filter(function(u){return !q||u.name.indexOf(q)>-1||u.en.toLowerCase().indexOf(q.toLowerCase())>-1||u.unions.some(function(x){return x[0].indexOf(q)>-1})});
  if(sort==='union')list=list.slice().sort(function(a,b){return b.unions.length-a.unions.length});
@@ -952,7 +961,6 @@ function upaSecs(i){var u=UPAZILA[i];return [
  ['doctor','🩺','ডাক্তার',upaRows('doctor',i),'#ffe4e6'],
  ['education','🎓','স্কুল-কলেজ ও শিক্ষা প্রতিষ্ঠান',upaRows('education',i),'#dbeafe'],
  ['banks','🏦','ব্যাংক শাখা',(UPAEXTRA[i]?UPAEXTRA[i].banks:[]).map(function(b){return [b[0],b[1]||u.name,b[2]]}),'#fef3c7'],
- ['union','🏘️','ইউনিয়নগুলো দেখুন',u.unions.map(function(x){return [x[0]+' ইউনিয়ন','সচিব: '+x[4],x[5]]}),'#dcfce7'],
  ['blood','🩸','রক্তদান',upaRows('blood',i),'#fee2e2'],
  ['hotel','🏨','হোটেল',upaRows('hotel',i),'#ffe4e6'],
  ['places','🌴','দর্শনীয় স্থান',upaRows('places',i),'#dcfce7'],
@@ -961,14 +969,27 @@ function upaSecs(i){var u=UPAZILA[i];return [
  ['restaurant','🍽️','রেস্টুরেন্ট',upaRows('restaurant',i),'#ffedd5'],
  ['electricity','💡','বিদ্যুৎ অফিস',upaRows('electricity',i),'#fef9c3'],
  ['courier','📦','কুরিয়ার সার্ভিস',upaRows('courier',i),'#ffedd5']]}
-function openUpa(i,sec){var u=UPAZILA[i];if(!u)return;navPush('#/upazila/'+i+(sec?'/'+sec:''));drawer(false);
+function openGeoUpa(i){var u=UPAZILA[i];if(!u)return;navPush('#/geo/'+i);drawer(false);closeSearch();UPA_CUR=i;
+ $('upatitle').textContent=u.name+' — ইউনিয়ন কার্ড';
+ $('upainfo').innerHTML='<div class="card" style="margin-top:12px"><h3>'+u.art+' '+u.name+' উপজেলা <small style="color:#6b7280">'+u.en+'</small></h3><p>'+u.desc+'</p><p>👥 জনসংখ্যা (২০২২): <b>'+u.pop+'</b> • 📐 আয়তন: <b>'+u.area+'</b> • 🏘️ '+bn(u.unions.length)+'টি ইউনিয়ন'+(u.poura?', '+bn(u.poura)+'টি পৌরসভা':'')+'</p></div>'
+  +'<section style="padding-bottom:2px"><h2>🏘️ ইউনিয়ন কার্ড ('+bn(u.unions.length)+'টি)</h2><p class="ssub">ইউনিয়নে চাপ দিলে চেয়ারম্যান, সচিব আর সব গ্রামের কার্ড আসবে।</p></section>'
+  +'<div class="noticebar">ℹ️ পোনাবালিয়া ছাড়া ৩১টি ইউনিয়নে এখন সরকারি <b>প্রশাসক</b> দায়িত্বে আছেন।</div>'
+  +'<div class="uniongrid">'+u.unions.map(function(w,j){var inf=UNIONINFO[i+'-'+j]||{};var vc=(inf.v?inf.v.length:0);
+    return '<button class="unioncard" onclick="openUnion('+i+','+j+')"><span class="uic">🏘️</span><b>'+bn(j+1)+'নং '+esc(w[0])+'</b><small>ইউনিয়ন পরিষদ</small><span class="vc">🏡 '+bn(vc)+'টি গ্রাম</span><small style="margin-top:8px">'+esc(w[1])+'</small><small>সচিব: '+esc(w[4])+'</small><small style="color:#047857;font-weight:700;margin-top:6px">গ্রামের কার্ড দেখুন →</small></button>'}).join('')+'</div>';
+ show('upadetail');window.scrollTo(0,0)}
+function openUpaInfoHub(){navPush('#/upainfo');drawer(false);closeSearch();
+ $('upatitle').textContent='উপজেলা অনুযায়ী তথ্য';
+ $('upainfo').innerHTML='<section style="padding-top:14px"><h2>🏛️ উপজেলা অনুযায়ী তথ্য</h2><p class="ssub">প্রশাসন, সরকারি অফিস, ব্যাংক, ডাক্তার, থানা, বাসসহ সব তথ্য — আগে উপজেলা বেছে নিন। ইউনিয়ন-গ্রামের তথ্য উপরের “উপজেলা → ইউনিয়ন → গ্রাম” কার্ডে।</p></section>'
+  +'<div class="grid2" style="padding:0 14px 18px">'+UPAZILA.map(function(u,i){return upaCard(u,i,'info')}).join('')+'</div>';
+ show('upadetail');window.scrollTo(0,0)}
+function openUpa(i,sec){var u=UPAZILA[i];if(!u)return;if(sec==='union'){openGeoUpa(i);return}navPush('#/upazila/'+i+(sec?'/'+sec:''));drawer(false);
  UPA_CUR=i;UPA_SECS=upaSecs(i);
- $('upatitle').textContent=u.name+' উপজেলা';
+ $('upatitle').textContent=u.name+' — উপজেলা অনুযায়ী তথ্য';
  if(sec)renderUpaSec(sec);else renderUpaCats();
  show('upadetail');window.scrollTo(0,0)}
 function renderUpaCats(){var u=UPAZILA[UPA_CUR];
  $('upainfo').innerHTML='<div class="card" style="margin-top:12px"><h3>'+u.art+' '+u.name+' <small style="color:#6b7280">'+u.en+'</small></h3><p>'+u.desc+'</p><p>👥 জনসংখ্যা (২০২২): <b>'+u.pop+'</b> &nbsp;•&nbsp; 📐 আয়তন: <b>'+u.area+'</b><br>🏘️ '+bn(u.unions.length)+'টি ইউনিয়ন'+(u.poura?', '+bn(u.poura)+'টি পৌরসভা':'')+'</p></div>'
-  +'<section style="padding-bottom:2px"><h2>বিভাগ অনুযায়ী তথ্য</h2><p class="ssub">যে বিভাগ দরকার, সেই কার্ডে চাপ দিন — শুধু সেই তথ্যই আসবে।</p></section>'
+  +'<section style="padding-bottom:2px"><h2>🏛️ '+u.name+'র তথ্যের বিভাগ</h2><p class="ssub">প্রশাসন, ব্যাংক, অফিসসহ যে বিভাগ দরকার, সেই কার্ডে চাপ দিন — শুধু সেই তথ্যই আসবে।</p></section>'
   +'<div class="upacats">'
   +UPA_SECS.map(function(x,n){return '<button class="upacat" onclick="openUpaSec(\''+x[0]+'\')"><span class="serial">'+bn(n+1)+'</span><span class="uic2" style="background:'+x[4]+'">'+x[1]+'</span><b>'+x[2]+'</b><small>'+bn(x[3].length)+'টি তথ্য</small><span class="go">›</span></button>'}).join('')
   +'</div>'}
@@ -1005,35 +1026,41 @@ function openUnion(i,j){var u=UPAZILA[i];if(!u||!u.unions[j])return;var x=u.unio
  var h='<div class="card" style="margin-top:12px;background:'+u.grad+';color:#fff"><div style="font-size:56px;line-height:1">🏘️</div>'
   +'<h3 style="color:#fff;font-size:24px;margin:8px 0 2px">'+bn(j+1)+'নং '+esc(x[0])+' ইউনিয়ন</h3>'
   +'<p style="color:#ecfdf5">'+esc(u.name)+' উপজেলা, ঝালকাঠি জেলা</p></div>';
- h+='<div class="ustats"><div class="ustat"><div class="n">🏡 '+bn(inf.v.length)+'</div><small>গ্রাম (নামসহ)</small></div>'
+ h+='<div class="ustats"><div class="ustat"><div class="n">🏡 '+bn(inf.v.length)+'</div><small>গ্রাম কার্ড</small></div>'
   +(inf.a?'<div class="ustat"><div class="n">'+fmtN(inf.a)+'</div><small>আয়তন (একর)</small></div>':'')
   +(inf.p?'<div class="ustat"><div class="n">'+fmtN(inf.p)+'</div><small>জনসংখ্যা ('+bn(inf.py||2011)+')</small></div>':'')+'</div>';
- h+='<div class="card"><h3>👥 চেয়ারম্যান ও দায়িত্বে যারা</h3>'
+ /* top: only chairman/admin + secretary */
+ h+='<div class="card"><h3>👥 চেয়ারম্যান ও সচিব</h3>'
   +personHTML('বর্তমান দায়িত্বে',curName,'','প্রশাসকের নম্বর প্রকাশিত হয়নি')
   +personHTML(i===0&&j===6?'চেয়ারম্যান (নির্বাচিত)':'সাবেক চেয়ারম্যান (২০২১–২০২৬)',x[2],chairPhone,'')
   +personHTML('সচিব / প্রশাসনিক কর্মকর্তা',x[4],x[5],x[6])
-  +(more.address?'<div class="person"><small>ইউনিয়ন পরিষদ কার্যালয়</small><b>'+esc(more.address)+'</b></div>':'')
-  +(more.email?'<div class="person"><small>ইমেইল</small><br><a class="call ghost" href="mailto:'+esc(more.email)+'">✉️ '+esc(more.email)+'</a></div>':'')
-  +(web?'<div class="person"><small>ইউনিয়ন ওয়েবসাইট</small><br><a class="call ghost" href="https://'+web+'" target="_blank" rel="noopener">🌐 '+web+'</a></div>':'')
   +'</div>';
+ /* emergency / important info centre card (collapsed, minimal scroll) */
+ h+='<details class="svc"><summary>🚨 জরুরি ও গুরুত্বপূর্ণ তথ্য সেবা কেন্দ্র ›</summary><div class="svcbody">'
+  +'<p style="color:#6b7280;margin-top:0">মেম্বারদের নাম-নম্বর, কার্যালয়, ওয়েবসাইট আর ইউনিয়নের সব গুরুত্বপূর্ণ তথ্য এখানে।</p>';
  if(more.members&&more.members.length){
-  h+='<div class="card"><h3>🧑‍🤝‍🧑 ইউনিয়ন পরিষদ সদস্য (মেম্বার) — '+bn(more.members.length)+' জন</h3>'
+  h+='<h3>🧑‍🤝‍🧑 ইউনিয়ন পরিষদ সদস্য (মেম্বার) — '+bn(more.members.length)+' জন</h3>'
    +more.members.map(function(m){return personHTML(m[0],m[1],m[2]||'','')}).join('')
-   +'<p style="color:#9ca3af;font-size:12px;margin-top:10px">সরকারি ওয়েবসাইটে প্রকাশিত নির্বাচিত সদস্যদের তালিকা (২০২১)। মেয়াদ শেষে অনেক পরিষদে এখন সরকারি কর্মকর্তা প্রশাসক/সদস্য হিসেবে দায়িত্বে আছেন। নম্বর না থাকলে প্রকাশিত হয়নি — বানানো নম্বর দেওয়া হয়নি।</p></div>';
+   +'<p style="color:#9ca3af;font-size:12px">সরকারি ওয়েবসাইটে প্রকাশিত নির্বাচিত সদস্যদের তালিকা (২০২১)। নম্বর না থাকলে প্রকাশিত হয়নি।</p>';
  }else{
-  h+='<div class="card"><h3>🧑‍🤝‍🧑 ইউনিয়ন পরিষদ সদস্য (মেম্বার)</h3><p style="color:#6b7280">সদস্যদের নাম-নম্বর সরকারি ওয়েবসাইটে প্রকাশিত পাওয়া যায়নি। জানা থাকলে “তথ্য যোগ করুন” বাটনে পাঠান, যাচাই করে যোগ করা হবে।</p></div>';
+  h+='<h3>🧑‍🤝‍🧑 ইউনিয়ন পরিষদ সদস্য (মেম্বার)</h3><p style="color:#6b7280">সদস্যদের নাম-নম্বর সরকারি ওয়েবসাইটে প্রকাশিত পাওয়া যায়নি। জানা থাকলে “তথ্য যোগ করুন” বাটনে পাঠান।</p>';
  }
+ if(more.address)h+='<div class="person"><small>ইউনিয়ন পরিষদ কার্যালয়</small><b>'+esc(more.address)+'</b></div>';
+ if(more.email)h+='<div class="person"><small>ইমেইল</small><br><a class="call ghost" href="mailto:'+esc(more.email)+'">✉️ '+esc(more.email)+'</a></div>';
+ if(web)h+='<div class="person"><small>ইউনিয়ন ওয়েবসাইট</small><br><a class="call ghost" href="https://'+web+'" target="_blank" rel="noopener">🌐 '+web+'</a></div>';
  if(more.facts&&more.facts.length){
-  h+='<div class="card"><h3>📌 এক নজরে '+esc(x[0])+' ইউনিয়ন</h3>'
-   +more.facts.map(function(f){return '<div class="edurow"><b>'+esc(f[0])+'</b><small>'+esc(f[1])+'</small></div>'}).join('')
-   +'</div>';
+  h+='<h3 style="margin-top:16px">📌 এক নজরে '+esc(x[0])+' ইউনিয়ন</h3>'
+   +more.facts.map(function(f){return '<div class="edurow"><b>'+esc(f[0])+'</b><small>'+esc(f[1])+'</small></div>'}).join('');
  }
- h+='<div class="card"><h3>🏡 গ্রামসমূহ ('+bn(inf.v.length)+'টি)</h3>'
-  +(inf.rc&&inf.rc>inf.v.length?'<p style="color:#6b7280">সরকারি হিসাবে মোট '+bn(inf.rc)+'টি গ্রাম; যাচাই করা নাম '+bn(inf.v.length)+'টি দেওয়া হলো।</p>':'')
-  +(inf.note?'<p style="color:#6b7280">'+esc(inf.note)+'</p>':'')
-  +'<div class="villagegrid">'+inf.v.map(function(v,k){return '<span class="vchip">'+bn(k+1)+'. '+esc(v)+'</span>'}).join('')+'</div>'
-  +'<p style="color:#9ca3af;font-size:12px;margin-top:10px">সূত্র: ইউনিয়ন পরিষদ ওয়েবসাইট, বাংলাপিডিয়া, Barisalpedia (BBS)। নামের বানান এলাকাভেদে কিছুটা আলাদা হতে পারে।</p></div>';
- h+='<div class="card"><h3>🏘️ '+esc(u.name)+'র অন্য ইউনিয়ন</h3><div class="uniongrid" style="padding:0">'
+ h+='</div></details>';
+ /* village cards, each village own card */
+ h+='<section style="padding-bottom:4px"><h2>🏡 গ্রামের কার্ড ('+bn(inf.v.length)+'টি)</h2>'
+  +(inf.rc&&inf.rc>inf.v.length?'<p class="ssub">সরকারি হিসাবে মোট '+bn(inf.rc)+'টি গ্রাম; যাচাই করা নাম '+bn(inf.v.length)+'টির কার্ড দেওয়া হলো।</p>':'<p class="ssub">প্রতিটি গ্রামের আলাদা কার্ড।</p>')
+  +(inf.note?'<p class="ssub">'+esc(inf.note)+'</p>':'')+'</section>'
+  +'<div class="card"><div class="villagegrid">'
+  +inf.v.map(function(v,k){return '<div class="villagecard"><span class="vic">🏡</span><b>'+bn(k+1)+'. '+esc(v)+'</b><small>'+esc(x[0])+' ইউনিয়ন · '+esc(u.name)+' উপজেলা</small></div>'}).join('')
+  +'</div><p style="color:#9ca3af;font-size:12px;margin-top:10px">সূত্র: ইউনিয়ন পরিষদ ওয়েবসাইট, বাংলাপিডিয়া, Barisalpedia (BBS)।</p></div>';
+ h+='<div class="card"><h3>🏘️ '+esc(u.name)+'র অন্য ইউনিয়ন কার্ড</h3><div class="uniongrid" style="padding:0">'
   +u.unions.map(function(y,k){if(k===j)return '';var inf2=UNIONINFO[i+'-'+k]||{v:[]};
     return '<button class="unioncard" onclick="openUnion('+i+','+k+')"><span class="uic">🏘️</span><b>'+bn(k+1)+'নং '+esc(y[0])+'</b><span class="vc">🏡 '+bn(inf2.v.length)+'টি গ্রাম</span></button>'}).join('')
   +'</div></div>';
@@ -1380,7 +1407,7 @@ function renderHome(){
    return '<button class="icat" onclick="openCat(\''+c[0]+'\')"><span class="ic" style="background:'+c[3]+'">'+c[2]+'</span><b>'+c[1]+'</b>'+(n?'<small>'+bn(n)+'টি তথ্য</small>':'<small>যোগ করুন</small>')+'</button>'}).join('');
  var grads=['linear-gradient(140deg,#065f46,#059669)','linear-gradient(140deg,#0369a1,#0ea5e9)','linear-gradient(140deg,#b45309,#f59e0b)','linear-gradient(140deg,#9d174d,#ec4899)'];
  $('homeupa').innerHTML=UPAZILA.map(function(u,i){
-  return '<button style="background:'+grads[i%4]+'" onclick="openUpa('+i+')"><span>'+u.art.split(' ')[0]+'</span>'+u.name+'</button>'}).join('');
+  return '<button style="background:'+grads[i%4]+'" onclick="openGeoUpa('+i+')"><span>'+u.art.split(' ')[0]+'</span>'+u.name+'</button>'}).join('');
 }
 UPAZILA.forEach(function(u,i){u.popn=100-i});
 $('p-cat').innerHTML=CATS.filter(function(c){return c[0]!=='ledger'}).map(function(c){return '<option value="'+c[0]+'">'+c[2]+' '+c[1]+'</option>'}).join('');
