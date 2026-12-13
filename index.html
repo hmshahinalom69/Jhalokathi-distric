@@ -346,7 +346,7 @@ header{background:rgba(255,255,255,.82)!important;-webkit-backdrop-filter:blur(1
 .icat .ic,.svc .ic,.di .ic{box-shadow:0 4px 10px rgba(4,60,44,.16),inset 0 2px 3px rgba(255,255,255,.85)}
 .ticker .mq p,.contrib-strip .track{will-change:transform}
 img{content-visibility:auto}
-@keyframes pressFlash{0%{transform:scale(1)}30%{transform:scale(.9) rotate(-1.5deg);background:linear-gradient(135deg,#facc15,#f97316 55%,#ef4444)!important;color:#fff!important}65%{transform:scale(1.05) rotate(1deg);background:linear-gradient(135deg,#6ee7b7,#fde68a,#fda4af)!important;color:#064e3b!important}100%{transform:scale(1)}}
+@keyframes pressFlash{0%{transform:scale(1)}30%{transform:scale(.965);background:linear-gradient(135deg,#facc15,#f97316 55%,#ef4444)!important;color:#fff!important}65%{transform:scale(1.02);background:linear-gradient(135deg,#6ee7b7,#fde68a,#fda4af)!important;color:#064e3b!important}100%{transform:scale(1)}}
 .press-anim{animation:pressFlash .45s cubic-bezier(.34,1.56,.64,1) both!important}
 .press-anim .ic,.press-anim .bi{animation:pressIcon .45s cubic-bezier(.34,1.8,.64,1) both!important}
 @media (hover:none){.svc:hover,.card:hover,.stat:hover{transform:none;box-shadow:0 4px 14px rgba(4,60,44,.08)}}
@@ -532,6 +532,17 @@ img{content-visibility:auto}
 @keyframes docUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 @media(min-width:900px){.docwrap{padding:8px 36px 34px}.deptgrid{grid-template-columns:repeat(4,1fr);gap:16px}.deptcard.first{grid-column:span 2}.doclist{grid-template-columns:1fr 1fr;gap:18px}.dochero{padding:32px}.dochero h2{font-size:34px}}
 @media(max-width:360px){.deptgrid{gap:10px}.deptcard{padding:15px 12px;min-height:148px}.deptcard b{font-size:16.5px}.dochead .avaWrap,.dochead .avaImg{width:64px;height:64px}}
+
+.upacats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:4px 16px 18px}
+.upacat{position:relative;border:1px solid rgba(255,255,255,.85);background:linear-gradient(145deg,rgba(255,255,255,.94),rgba(255,255,255,.72));border-radius:22px;padding:16px 14px 14px;text-align:left;font-family:inherit;cursor:pointer;box-shadow:0 6px 18px rgba(4,60,44,.09);overflow:hidden}
+.upacat .serial{position:absolute;top:10px;right:12px;min-width:26px;height:26px;padding:0 6px;border-radius:999px;background:#064e3b;color:#fff;font-size:13px;font-weight:800;display:flex;align-items:center;justify-content:center}
+.upacat .uic2{width:54px;height:54px;border-radius:17px;display:flex;align-items:center;justify-content:center;font-size:28px;box-shadow:0 5px 12px rgba(4,60,44,.14);margin-bottom:10px}
+.upacat b{display:block;font-size:16.5px;line-height:1.35;color:#12261f;padding-right:22px}
+.upacat small{display:block;margin-top:5px;font-size:12.5px;color:#047857;font-weight:700}
+.upacat .go{position:absolute;right:14px;bottom:12px;font-size:20px;color:#059669;font-weight:800}
+.upacat:active{transform:scale(.96)}
+.upasecback{margin:12px 16px 2px;border:0;background:#064e3b;color:#fff;font-family:inherit;font-weight:800;font-size:15px;padding:11px 18px;border-radius:999px;cursor:pointer;box-shadow:0 6px 16px rgba(4,60,44,.25)}
+@media(min-width:900px){.upacats{grid-template-columns:repeat(4,1fr)}}
 </style><!-- Search Console: replace PASTE_GOOGLE_CODE with the code from Google Search Console > HTML tag method, then remove comment markers:
 <meta name="google-site-verification" content="PASTE_GOOGLE_CODE">
 <meta name="msvalidate.01" content="PASTE_BING_CODE">
@@ -669,9 +680,6 @@ img{content-visibility:auto}
 <div class="view" id="v-upadetail">
  <div class="backbar"><button onclick="show('upazila')">← উপজেলা</button><h2 id="upatitle"></h2></div>
  <div id="upainfo"></div>
- <section style="padding-top:10px"><h2 id="unionhead"></h2><p class="ssub">প্রতিটি ইউনিয়ন পরিষদের প্রশাসক/চেয়ারম্যান ও সচিবের যোগাযোগ।</p></section>
- <div class="noticebar">ℹ️ ডিসেম্বর ২০২৬: পোনাবালিয়া ছাড়া ৩১টি ইউনিয়নে নির্বাচিত চেয়ারম্যানের মেয়াদ শেষে সরকারি <b>প্রশাসক</b> দায়িত্বে আছেন। সাবেক চেয়ারম্যান (২০২১–২০২৬) ও সচিবের নম্বর সরকারি/প্রকাশ্য সূত্র থেকে দেওয়া — কল করার আগে যাচাই করুন।</div>
- <div id="unionlist"></div>
 </div>
 
 
@@ -847,13 +855,13 @@ function navPush(h){if(restoring)return;if(location.hash===h)return;lastHash=h;h
 function parseRoute(h){h=(h||'').replace(/^#\/?/,'');var p=h.split('/').filter(Boolean);
  if(!p.length)return{view:'home'};
  if(p[0]==='cat'&&p[1])return{view:'cat',id:p[1],sub:p[2]};
- if(p[0]==='upazila'&&p[1]!==undefined&&p[1]!=='')return{view:'upa',i:parseInt(p[1],10)};
+ if(p[0]==='upazila'&&p[1]!==undefined&&p[1]!=='')return{view:'upa',i:parseInt(p[1],10),sec:p[2]};
  if(p[0]==='union'&&p[1]!==undefined)return{view:'union',i:parseInt(p[1],10),j:parseInt(p[2]||'0',10)};
  return{view:p[0]}}
 function applyRoute(){var r=parseRoute(location.hash);restoring=true;
  try{
   if(r.view==='cat')openCat(r.id,r.sub);
-  else if(r.view==='upa'&&UPAZILA[r.i])openUpa(r.i);
+  else if(r.view==='upa'&&UPAZILA[r.i])openUpa(r.i,r.sec);
   else if(r.view==='union'&&UPAZILA[r.i])openUnion(r.i,r.j);
   else if(r.view==='population'){renderPop();show('population')}
   else if(['home','upazila','services','emergency','account','notice','submit','atoz'].indexOf(r.view)>-1)show(r.view);
@@ -930,47 +938,59 @@ function upaSecHTML(id,icon,title,rows,compact){
  else if(compact)body=rows.map(function(r){return '<div class="edurow"><b>'+esc(r[0])+'</b><small>'+esc(r[1]||'')+(r[2]?' • 📞 '+bn(r[2]):'')+'</small></div>'}).join('');
  else body=rows.map(function(r){return personHTML(r[0],r[1]||'',r[2]||'','')+(r[3]?'<br><a class="call" style="background:#1877f2" href="'+r[3]+'" target="_blank" rel="noopener">👥 Facebook গ্রুপ</a>':'')}).join('');
  return '<div class="card upasec" id="upa-'+id+'"><h3><span class="sic">'+icon+'</span>'+title+'<span class="cnt2">'+bn(rows.length)+'টি</span></h3>'+body+'</div>'}
-function openUpa(i){var u=UPAZILA[i];navPush('#/upazila/'+i);drawer(false);
+var UPA_CUR=0,UPA_SECS=[];
+function upaSecs(i){var u=UPAZILA[i];return [
+ ['important','⭐','গুরুত্বপূর্ণ যোগাযোগ',[['উপজেলা নির্বাহী অফিসার',u.uno[0],u.uno[1]],['থানা',u.thana[0],u.thana[1]],['স্বাস্থ্যসেবা',u.health[0],u.health[1]]],'#fef3c7'],
+ ['bus','🚌','বাস সময়সূচী ও কাউন্টার',upaRows('bus',i),'#dcfce7'],
+ ['boat','🚢','লঞ্চ ও নৌকা',upaRows('boat',i),'#e0f2fe'],
+ ['offices','🏛️','সরকারি অফিস',(UPAEXTRA[i]?UPAEXTRA[i].offices:[]).map(function(o){return [o[0],o[1],o[2]]}),'#dcfce7'],
+ ['officers','👔','কর্মকর্তাগণ',upaRows('officers',i),'#dbeafe'],
+ ['emergency','🚨','জরুরি নম্বর',upaRows('emergency',i),'#fee2e2'],
+ ['police','👮','থানা-পুলিশ',upaRows('police',i),'#dbeafe'],
+ ['fire','🚒','ফায়ার সার্ভিস',upaRows('fire',i),'#fee2e2'],
+ ['hospital','🏥','হাসপাতাল',upaRows('hospital',i),'#dcfce7'],
+ ['doctor','🩺','ডাক্তার',upaRows('doctor',i),'#ffe4e6'],
+ ['education','🎓','স্কুল-কলেজ ও শিক্ষা প্রতিষ্ঠান',upaRows('education',i),'#dbeafe'],
+ ['banks','🏦','ব্যাংক শাখা',(UPAEXTRA[i]?UPAEXTRA[i].banks:[]).map(function(b){return [b[0],b[1]||u.name,b[2]]}),'#fef3c7'],
+ ['union','🏘️','ইউনিয়ন পরিষদ',u.unions.map(function(x){return [x[0]+' ইউনিয়ন','সচিব: '+x[4],x[5]]}),'#dcfce7'],
+ ['blood','🩸','রক্তদান',upaRows('blood',i),'#fee2e2'],
+ ['hotel','🏨','হোটেল',upaRows('hotel',i),'#ffe4e6'],
+ ['places','🌴','দর্শনীয় স্থান',upaRows('places',i),'#dcfce7'],
+ ['representative','👥','জনপ্রতিনিধি',upaRows('representative',i),'#dcfce7'],
+ ['diagnostic','🔬','ডায়াগনস্টিক',upaRows('diagnostic',i),'#ede9fe'],
+ ['restaurant','🍽️','রেস্টুরেন্ট',upaRows('restaurant',i),'#ffedd5'],
+ ['electricity','💡','বিদ্যুৎ অফিস',upaRows('electricity',i),'#fef9c3'],
+ ['courier','📦','কুরিয়ার সার্ভিস',upaRows('courier',i),'#ffedd5']]}
+function openUpa(i,sec){var u=UPAZILA[i];if(!u)return;navPush('#/upazila/'+i+(sec?'/'+sec:''));drawer(false);
+ UPA_CUR=i;UPA_SECS=upaSecs(i);
  $('upatitle').textContent=u.name+' উপজেলা';
- var secs=[
-  ['bus','🚌','বাস সময়সূচী ও কাউন্টার',upaRows('bus',i)],
-  ['boat','🚢','লঞ্চ ও নৌকা',upaRows('boat',i)],
-  ['offices','🏛️','সরকারি অফিস',(UPAEXTRA[i]?UPAEXTRA[i].offices:[]).map(function(o){return [o[0],o[1],o[2]]})],
-  ['officers','👔','কর্মকর্তাগণ',upaRows('officers',i)],
-  ['emergency','🚨','জরুরি নম্বর',upaRows('emergency',i)],
-  ['police','👮','থানা-পুলিশ',upaRows('police',i)],
-  ['fire','🚒','ফায়ার সার্ভিস',upaRows('fire',i)],
-  ['hospital','🏥','হাসপাতাল',upaRows('hospital',i)],
-  ['doctor','🩺','ডাক্তার',upaRows('doctor',i)],
-  ['education','🎓','স্কুল-কলেজ ও শিক্ষা প্রতিষ্ঠান',upaRows('education',i)],
-  ['banks','🏦','ব্যাংক শাখা',(UPAEXTRA[i]?UPAEXTRA[i].banks:[]).map(function(b){return [b[0],b[1]||u.name,b[2]]})],
-  ['union','🏘️','ইউনিয়ন পরিষদ',u.unions.map(function(x){return [x[0]+' ইউনিয়ন','সচিব: '+x[4],x[5]]})],
-  ['blood','🩸','রক্তদান',upaRows('blood',i)],
-  ['hotel','🏨','হোটেল',upaRows('hotel',i)],
-  ['places','🌴','দর্শনীয় স্থান',upaRows('places',i)],
-  ['representative','👥','জনপ্রতিনিধি',upaRows('representative',i)],
-  ['diagnostic','🔬','ডায়াগনস্টিক',upaRows('diagnostic',i)],
-  ['restaurant','🍽️','রেস্টুরেন্ট',upaRows('restaurant',i)],
-  ['electricity','💡','বিদ্যুৎ অফিস',upaRows('electricity',i)],
-  ['courier','📦','কুরিয়ার সার্ভিস',upaRows('courier',i)]];
- var icons='<div class="upatop"><div class="icongrid">'
-  +secs.map(function(x){return '<button class="icat" onclick="document.getElementById(\'upa-'+x[0]+'\').scrollIntoView({behavior:\'smooth\'})"><span class="ic" style="background:#dcfce7">'+x[1]+'</span><b>'+x[2]+'</b><small>'+bn(x[3].length)+'টি তথ্য</small></button>'}).join('')
-  +'</div></div>';
- $('upainfo').innerHTML='<div class="card" style="margin-top:12px"><h3>'+u.art+' '+u.name+' <small style="color:#6b7280">'+u.en+'</small></h3><p>'+u.desc+'</p><p>👥 জনসংখ্যা (২০২২): <b>'+u.pop+'</b> &nbsp;•&nbsp; 📐 আয়তন: <b>'+u.area+'</b><br>🏘️ '+bn(u.unions.length)+'টি ইউনিয়ন'+(u.poura?', '+bn(u.poura)+'টি পৌরসভা':'')+'</p></div>'
-  +'<div class="card"><h3>⭐ গুরুত্বপূর্ণ যোগাযোগ</h3>'
-  +personHTML('উপজেলা নির্বাহী অফিসার',u.uno[0],u.uno[1],'সূত্র: সরকারি ওয়েবসাইট')
-  +personHTML('থানা',u.thana[0],u.thana[1],'')
-  +personHTML('স্বাস্থ্যসেবা',u.health[0],u.health[1],'')+'</div>'
-  +icons
-  +secs.map(function(x){return x[0]==='union'?'<div id="union-slot"></div>':upaSecHTML(x[0],x[1],u.name+' — '+x[2],x[3],x[0]==='education')}).join('');
- $('unionhead').textContent='🏘️ '+u.name+'র '+bn(u.unions.length)+'টি ইউনিয়ন';
- $('unionlist').innerHTML='<div class="uniongrid">'+u.unions.map(function(x,j){var inf=UNIONINFO[i+'-'+j]||{};var vc=(inf.v?inf.v.length:0);
-  return '<button class="unioncard" onclick="openUnion('+i+','+j+')"><span class="uic">🏘️</span><b>'+bn(j+1)+'নং '+esc(x[0])+'</b><small>ইউনিয়ন পরিষদ</small><span class="vc">🏡 '+bn(vc)+'টি গ্রাম</span><small style="margin-top:8px">সচিব: '+esc(x[4])+'</small><small style="color:#047857;font-weight:700;margin-top:6px">ভিতরে দেখুন →</small></button>'}).join('')+'</div>';
- var slot=document.getElementById('union-slot');
- if(slot){var uh=$('unionhead').parentNode,nb=document.querySelector('#v-upadetail .noticebar'),ul=$('unionlist');
-  slot.appendChild(uh);if(nb)slot.appendChild(nb);slot.appendChild(ul);
-  uh.id='upa-union';uh.classList.add('upasec')}
+ if(sec)renderUpaSec(sec);else renderUpaCats();
  show('upadetail');window.scrollTo(0,0)}
+function renderUpaCats(){var u=UPAZILA[UPA_CUR];
+ $('upainfo').innerHTML='<div class="card" style="margin-top:12px"><h3>'+u.art+' '+u.name+' <small style="color:#6b7280">'+u.en+'</small></h3><p>'+u.desc+'</p><p>👥 জনসংখ্যা (২০২২): <b>'+u.pop+'</b> &nbsp;•&nbsp; 📐 আয়তন: <b>'+u.area+'</b><br>🏘️ '+bn(u.unions.length)+'টি ইউনিয়ন'+(u.poura?', '+bn(u.poura)+'টি পৌরসভা':'')+'</p></div>'
+  +'<section style="padding-bottom:2px"><h2>বিভাগ অনুযায়ী তথ্য</h2><p class="ssub">যে বিভাগ দরকার, সেই কার্ডে চাপ দিন — শুধু সেই তথ্যই আসবে।</p></section>'
+  +'<div class="upacats">'
+  +UPA_SECS.map(function(x,n){return '<button class="upacat" onclick="openUpaSec(\''+x[0]+'\')"><span class="serial">'+bn(n+1)+'</span><span class="uic2" style="background:'+x[4]+'">'+x[1]+'</span><b>'+x[2]+'</b><small>'+bn(x[3].length)+'টি তথ্য</small><span class="go">›</span></button>'}).join('')
+  +'</div>'}
+function openUpaSec(id){navPush('#/upazila/'+UPA_CUR+'/'+id);renderUpaSec(id);show('upadetail');window.scrollTo(0,0)}
+function renderUpaSec(id){var u=UPAZILA[UPA_CUR];
+ var x=UPA_SECS.filter(function(y){return y[0]===id})[0];
+ if(!x){renderUpaCats();return}
+ var head='<button class="upasecback" onclick="openUpa('+UPA_CUR+')">← সব বিভাগ</button>';
+ if(id==='union'){
+  $('upainfo').innerHTML=head
+   +'<section style="padding-top:8px"><h2>🏘️ '+u.name+'র '+bn(u.unions.length)+'টি ইউনিয়ন</h2><p class="ssub">প্রতিটি ইউনিয়ন পরিষদের প্রশাসক/চেয়ারম্যান ও সচিবের যোগাযোগ। ইউনিয়নে চাপ দিলে গ্রামের তালিকা আসবে।</p></section>'
+   +'<div class="noticebar">ℹ️ ডিসেম্বর ২০২৬: পোনাবালিয়া ছাড়া ৩১টি ইউনিয়নে নির্বাচিত চেয়ারম্যানের মেয়াদ শেষে সরকারি <b>প্রশাসক</b> দায়িত্বে আছেন। সাবেক চেয়ারম্যান (২০২১–২০২৬) ও সচিবের নম্বর সরকারি/প্রকাশ্য সূত্র থেকে দেওয়া — কল করার আগে যাচাই করুন।</div>'
+   +'<div class="uniongrid">'+u.unions.map(function(w,j){var inf=UNIONINFO[UPA_CUR+'-'+j]||{};var vc=(inf.v?inf.v.length:0);
+     return '<button class="unioncard" onclick="openUnion('+UPA_CUR+','+j+')"><span class="uic">🏘️</span><b>'+bn(j+1)+'নং '+esc(w[0])+'</b><small>ইউনিয়ন পরিষদ</small><span class="vc">🏡 '+bn(vc)+'টি গ্রাম</span><small style="margin-top:8px">সচিব: '+esc(w[4])+'</small><small style="color:#047857;font-weight:700;margin-top:6px">ভিতরে দেখুন →</small></button>'}).join('')+'</div>';
+  return}
+ if(id==='important'){
+  $('upainfo').innerHTML=head+'<div class="card" style="margin-top:10px"><h3>⭐ '+u.name+' — গুরুত্বপূর্ণ যোগাযোগ</h3>'
+   +personHTML('উপজেলা নির্বাহী অফিসার',u.uno[0],u.uno[1],'সূত্র: সরকারি ওয়েবসাইট')
+   +personHTML('থানা',u.thana[0],u.thana[1],'')
+   +personHTML('স্বাস্থ্যসেবা',u.health[0],u.health[1],'')+'</div>';
+  return}
+ $('upainfo').innerHTML=head+upaSecHTML(x[0],x[1],u.name+' — '+x[2],x[3],x[0]==='education')}
 
 var UNIONINFO={"0-0": {"v": ["বালিঘোনা", "বড়ো একসারাপাড়া", "বেড়মহল", "ভারুকাঠি", "দশকাহানিয়া", "হোসেনপুর", "জুটিয়া", "কাঁচাবালিয়া", "পোশাণ্ডা", "রামচন্দ্রপুর", "রমজানকাঠি", "স্বরাকাঠি", "তেরোআনা", "উদচড়া"], "a": 3737, "p": 19006}, "0-1": {"v": ["আলোকদিয়া", "আসিয়ার", "বাহরামপুর", "বহেরদিয়া", "বাজিতপুর", "বালকদিয়া", "বিভিষণকাঠি", "বিনয়কাঠি", "বিষ্ণুদিয়া", "মানপাশা", "গগণ", "গরঙ্গা", "গোয়ালদি মুসুরিয়া", "কালিয়ার গোপ", "কল্যাণকাঠি", "কান্দারঘাটি", "খাগতিয়া", "মুরাসাতা", "নকতা", "সৈয়দকাঠি", "শিবাইকাঠি", "শুভঙ্করকাঠি", "সুগন্ধিয়া", "উত্তমনগর", "সঞ্জয়পুর", "জালালকাঠি"], "a": 4174, "p": 20898}, "0-2": {"v": ["বাউকাঠি", "ডাউকাঠি", "বেত্রা", "বীরসেনা", "দোগালচিরা", "দ্বোয়ারিয়াপুর", "হিমানন্দকাঠি", "জগদীশপুর", "কাফুরকাঠি", "কালীয়ান্দার", "খাদাইখিরা", "মকরমপুর", "নবগ্রাম", "পারমহল", "রামপুরশিবপুর", "শতদাসকাঠি", "শিমুলেশ্বর", "শিমুলিয়া", "শোলাখিরা", "স্বল্পসেনা"], "a": 3233, "p": 17606}, "0-3": {"v": ["আইহার", "পিপলিতা", "চৌদ্দব্রম", "ডাকুয়াপাড়া", "কেওড়া", "মহতপুর", "গদ্দাইকলাতি", "নৈকাঠি", "নেহালপুর", "পাকমহর", "নওহাটা", "তারুলি", "শ্রীপতিকাঠি", "রামনগর", "রানামাটি", "বাদলাখান", "সংগ্রামনীল", "সারংগল", "বামনীকাঠি"], "a": 2507, "p": 11749}, "0-4": {"v": ["বেউখির", "কামিল কান্দার", "ভিমরুলি", "বিসাইনখান", "ডুমুরিয়া", "গোবিন্দধবল", "আদুকাঠি", "গোয়ালকান্দার", "গোপিনাথকাঠি", "খাজুরা", "বিচুমপুর", "খোরদ বড়োহার", "কীর্তিপাশা", "মিরাকাঠি", "পঞ্জিপুহারিপাড়া", "রুনশি", "সংকর ধবল", "সাসাহাঙ্গা", "আলীপুর", "গোবিন্দপুর", "তারপাশা", "বাউলকান্দা", "থান সিনহাপুর", "বৈরামপুর", "রমানাথপুর"], "a": 4816, "p": 16815, "rc": 27}, "0-5": {"v": ["আগলপাশা", "আগরবাড়ি", "বাদলকাঠি", "বড়াইগতি", "বাসন্ডা", "বেতলছ", "বিকনা", "চামটা", "চৌপালা", "দারকি", "ধরা খানা", "ডোমিজুড়ি", "জয়সি", "কুনিহারি", "লেসপ্রতাপ", "সম্বলকাঠি", "কৃষ্ণকাঠি"], "a": 2099, "p": 15102}, "0-6": {"v": ["চাঁদপুরা", "চাঁদপুর", "খুলনা", "ছিলারিস", "দেউরি", "আতাকাঠি", "দিয়াকুল", "হাজারাগাতি", "ইচ্ছালিয়া", "কিষ্টকাঠি", "মাহাদীপুর", "মির্জাপুর", "নাগপাড়া", "নরুল্লাপুর", "বাওতিতা", "পোনাবালিয়া", "প্রতাপমহল", "রাজাপুর"], "a": 1494, "p": 16360}, "0-7": {"v": ["বেরপাশা", "ভাটারাকান্দা", "বিন্নাপাড়া", "সাচিলাপুর", "চারুখান", "ছত্রকান্দা", "কেষ্টকাঠি", "দেউলকাঠি", "গাবখান", "রূপসীয়া", "যোগেশ্বর", "ওস্তাখান", "সুলতানপুর", "বৈদারাপুর", "চরকাঠি"], "a": 3705, "p": 14761, "rc": 17}, "0-8": {"v": ["বারুহার", "শ্রীমন্তকাঠি", "গরেঙ্গল", "সেওতা", "রাজপাশা", "বংকুড়া", "মির্জাপুর", "গুয়াটন", "কুতুবকাঠি", "নন্দীকাঠি", "নওয়াপাড়া", "বেজখান", "প্রতাপপুর", "শিরযুগ"], "a": 3211, "p": 16402}, "0-9": {"v": ["বাড়ইআরা", "বেড়কাঠি", "চাচৈর", "দিবাকরকাঠি", "হাবিরকাঠি", "হরিপাশা", "লাটিমসর", "নাইয়রি", "নথুল্লাবাদ", "পিরাণ্ডা", "সাবাংগল"], "a": 3985, "p": 13620}, "1-0": {"v": ["বাহারামপুর", "ভৈরবপাশা", "প্রেমহর", "ধাপর", "ঈশ্বরকাঠি", "লক্ষণকাঠি", "প্রতাপ মাদারা", "রায়পাশা", "রূপচন্দ্রপুর", "ষাইটপাকিয়া", "উত্তমাবাদ"], "a": 4167, "p": 17211, "py": 2022, "rc": 13}, "1-1": {"v": ["আমিরাবাদ", "দহরপাড়া", "দুবিল", "কারুয়াকাঠি", "কাতিপাড়া", "খাওখির", "উত্তর মগড়", "দক্ষিণ মগড়", "মিরহার", "শ্রীরামপুর", "সুজাবাদ", "রায়াপুর"], "a": 4365, "p": 16353, "py": 2022}, "1-2": {"v": ["বারইকরন", "জগন্নাথপুর", "সরই", "কুলকাঠী", "পাওতা", "হাড়ীখালী", "দেলদুয়ার", "তৌকাঠী", "হয়বৎপুর", "কাপড়কাঠী", "বিহংগল", "আখরপাড়া", "বিকপাশা"], "a": 4973, "p": 17002, "py": 2022}, "1-3": {"v": ["ভেরনবাড়িয়া", "কাতিপাড়া", "ছৈলাবুনিয়া", "হদুয়া", "ইসলামাবাদ", "কপালবেড়া", "নলবুনিয়া", "উত্তর রানাপাশা", "দক্ষিণ রানাপাশা", "তেঁতুলবাড়িয়া"], "a": 4251, "p": 10037, "py": 2022}, "1-4": {"v": ["গোপালপুর", "নেলবুনিয়া", "ইচ্ছাপাশা", "বোজপুর", "মাদারঘোনা", "মাজকুড়নি", "বৈতারা", "গোদন্ডা", "সাইয়ার", "সুবিদপুর"], "a": 4348, "p": 13207, "py": 2022, "rc": 12}, "1-5": {"v": ["আজিমপুর", "ডহরা", "মুখিয়া", "বিন্দুঘোষ", "বনমাইল", "জামুয়া", "কোকিলা", "কলানিধি", "সরমহল", "কুশঙ্গল", "সেওতা", "ভাউমহল", "মানপাশা", "ফয়রা"], "a": 4437, "p": 13928, "py": 2022}, "1-6": {"v": ["গোবিন্দপুর", "ভবানীপুর", "চাঁদপুর", "ডেবড়া", "হারদাল", "খাগড়াখানা", "খুলনা", "কুড়ালিয়া", "নাচনমহল", "পশ্চিম সেওতা"], "a": 3418, "p": 12439, "py": 2022, "rc": 14}, "1-7": {"v": ["অভয়নীল", "নরগোনা", "ভাটিয়া", "বিরাট", "চৌদ্দবুড়িয়া", "কাঠগর", "বাটাজোর", "পীতাম্বরগঞ্জ", "দেওপাশা", "গোচারা", "জয়কলস", "আওরাবুনিয়া", "শ্রীরামপুর", "খিরাকাঠি", "মাধবপাশা", "মালোয়ার", "চন্দ্রকান্দা", "ফুলবাড়ি", "রাজপাশা", "রাজনগর", "সিদ্ধকাঠি", "তেওলা"], "a": 4440, "p": 14118, "py": 2022, "rc": 23}, "1-8": {"v": ["ভরতকাঠি", "রাজাখালী", "বীরনারায়ণ", "তিমিরকাঠি", "দুধারিয়া", "দপদপিয়া", "গোয়ালকাঠি", "নরোত্তমপুর", "জুরকাঠি", "কায়া", "রমনাকাঠি", "শেখেরকাঠি"], "a": 7727, "p": 25845, "py": 2022, "rc": 16}, "1-9": {"v": ["বৈশাখিয়া", "আমতলী", "পূর্ব কামদেবপুর", "পশ্চিম কামদেবপুর", "মধ্য কামদেবপুর", "দক্ষিণ কামদেবপুর", "কাঁটাখালী", "মালুহার", "রাজাবাড়িয়া"], "a": 4824, "p": 15094, "py": 2022}, "2-0": {"v": ["সাতুরিয়া", "নৈকাঠী", "লেবুবুনিয়া", "উত্তর তারাবুনিয়া", "গোয়ালবাড়ী", "গড়ইয়া", "দক্ষিণ তারাবুনিয়া", "রামবাদক"], "a": 6137, "p": 17777}, "2-1": {"v": ["বামনখান", "বামনকাঠী", "আউখিড়া", "ঘিগড়া", "কেওতা", "সাকরাইল", "কানুনীয়া", "পিংড়ী", "সাংগর", "চর সাংগর", "জগইর হাট", "গোপালপুর", "জগন্নাথপুর", "নারিকলে বাড়িয়া", "শুক্তাগড়", "কাঠীপাড়া"], "a": 6476, "p": 20174, "web": "suktagarhup.jhalakathi.gov.bd"}, "2-2": {"v": ["রাজাপুর", "রোলা", "পূর্ব ফুলহার", "পশ্চিম ফুলহার", "বড় কৈবর্তখালী", "ছোট কৈবর্তখালী", "আলগী", "আংগারিয়া", "মনোহরপুর", "পারগোপালপুর", "বারবকপুর"], "a": 7391, "p": 34399, "web": "rajapurup.jhalakathi.gov.bd", "note": "ইউনিয়ন পরিষদ অনুযায়ী ১১টি গ্রাম; নামগুলো প্রকাশ্য তালিকা থেকে — যাচাই চলছে।"}, "2-3": {"v": ["চাড়াখালী", "বড় গালুয়া", "নিজ গালুয়া", "ছোট গালুয়া", "চর গালুয়া", "গালুয়া দুর্গাপুর", "পুটিয়াখালী", "জীবনদাসকাঠী", "কানুদাসকাঠী"], "a": 7509, "p": 33769, "web": "galuaup.jhalakathi.gov.bd"}, "2-4": {"v": ["ভাতকাঠী", "আদাখোলা", "আরুয়া", "উত্তমপুর", "উত্তর উত্তমপুর", "চল্লিশ কাউনিয়া", "দক্ষিণ বড়ইয়া", "পালট", "নিজামিয়া", "চর উত্তমপুর", "চর পালট", "উত্তর আদাখোলা", "বড়ইয়া"], "a": 6738, "p": 20052, "rc": 14}, "2-5": {"v": ["বাঘরী", "হাইলাকাঠী", "চর হাইলাকাঠী", "ইন্দ্রপাশা", "পূর্ব ইন্দ্রপাশা", "পশ্চিম ইন্দ্রপাশা", "চর ইন্দ্রপাশা", "ডহরশংকর", "পুখরিজনা", "সাউথপুর", "পশ্চিম বাদুরতলা", "মঠবাড়ী"], "a": 6355, "p": 22323, "rc": 18, "web": "mathbariup.jhalakathi.gov.bd", "note": "সরকারি তালিকায় ১৮টি গ্রাম; এখানে যাচাই করা ১২টি নাম দেওয়া হলো, বাকি নাম যোগ হচ্ছে।"}, "3-0": {"v": ["বানাই", "ভায়েলাবুনিয়া", "চেঁচরীরামপুর", "কালীশংকর", "মহিষকান্দি", "রামপুর"], "a": 8441, "p": 22048, "py": 2022, "rc": 8}, "3-1": {"v": ["তারাবুনিয়া", "দত্তের পশুরিবুনিয়া", "পাটিখালঘাটা", "নেয়ামতপুরা", "মরিচবুনিয়া", "জোরখালী"], "a": 4414, "p": 13067, "py": 2022}, "3-2": {"v": ["আমুয়া", "ছোনাউটা", "বাঁশবুনিয়া", "বিলছোনাউটা"], "a": 6194, "p": 24053, "rc": 6}, "3-3": {"v": ["উত্তর আউরা", "বড় কাঠালিয়া", "কাঠালিয়া", "দক্ষিণ আউরা", "পশ্চিম আউরা", "উত্তর আনইলবুনিয়া", "দক্ষিণ আনইলবুনিয়া", "জয়খালী", "লেবুবুনিয়া", "চিংড়াখালী", "আমরিবুনিয়া", "মশাবুনিয়া", "হেতালবুনিয়া"], "a": 4324, "p": 17136, "py": 2022}, "3-4": {"v": ["বলতলা", "শৌলজালিয়া", "তালগাছিয়া", "কচুয়া", "কৈখালী", "কানাইপুর", "লতাবুনিয়া", "রাঘুয়ার দাড়িচর", "রাঘুয়ার চর", "সৈয়দপুর কচুয়া", "শিবপুর"], "a": 8981, "p": 21161, "py": 2022}, "3-5": {"v": ["পশ্চিম ছিটকী", "উত্তর ছিটকী", "ছোট কৈখালী", "উত্তর চড়াইল", "পূর্ব ছিটকী", "জাংগালিয়া", "আওরাবুনিয়া", "তালগাছিয়া"], "a": 5032, "p": 15423, "py": 2022}};
 
@@ -1499,10 +1519,12 @@ if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js?v=15',{
 
 /* PRESS ANIMATION FIX v3: visible press + delayed navigation */
 (function(){
- var SEL='button,a,.card,.icat,.svc,.upacard,.stat,.place,.chips button,.see';
+ var SEL='button,a,.card,.icat,.svc,.upacard,.upacat,.unioncard,.stat,.place,.chips button,.see';
  function target(e){var t=e.target.closest?e.target.closest(SEL):null;if(!t)return null;if(t.closest('input,select,textarea,#aifab,#aipanel'))return null;return t}
+ var downT=null,downX=0,downY=0,downAt=0;
  document.addEventListener('pointerdown',function(e){
-   var t=target(e);if(!t)return;
+   var t=target(e);downT=t;downX=e.clientX;downY=e.clientY;downAt=Date.now();
+   if(!t)return;
    t.classList.add('press-host');
    t.classList.remove('press-anim');void t.offsetWidth;t.classList.add('press-anim');
    var r=t.getBoundingClientRect(),d=Math.min(240,Math.max(r.width,r.height)*1.6),sp=document.createElement('span');
@@ -1511,12 +1533,28 @@ if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js?v=15',{
    t.appendChild(sp);
    setTimeout(function(){sp.remove();t.classList.remove('press-anim')},480);
  },true);
+ document.addEventListener('pointercancel',function(){downT=null},true);
+ document.addEventListener('pointerup',function(e){
+   /* Fallback: if the press animation moved the card and the browser
+      never fires click, fire it ourselves for a clean tap. */
+   var t=downT,at=downAt;downT=null;
+   if(!t)return;
+   if(Date.now()-at>700)return;
+   if(Math.abs(e.clientX-downX)>14||Math.abs(e.clientY-downY)>14)return;
+   setTimeout(function(){
+     if(t._clickAt&&t._clickAt>=at)return;
+     t._clickAt=Date.now();t.dataset.pressGo='1';t.click();
+   },90);
+ },true);
  document.addEventListener('click',function(e){
    var t=target(e);if(!t)return;
+   t._clickAt=Date.now();
    if(t.dataset.pressGo==='1'){delete t.dataset.pressGo;return}
    if(t.type==='submit')return;
+   if(t._pressPending){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();return}
    e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
-   setTimeout(function(){t.dataset.pressGo='1';t.click()},170);
+   t._pressPending=true;
+   setTimeout(function(){t._pressPending=false;t.dataset.pressGo='1';t.click()},120);
  },true);
 })();
 /* AI ASSISTANT — local smart search over app data (no API key) */
