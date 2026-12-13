@@ -42,6 +42,9 @@ header{position:sticky;top:0;z-index:60;background:#fff;display:flex;align-items
 .stat small{font-size:14.5px;color:#d1fae5;display:block}
 .stat .see{margin-top:9px;background:#fff;color:#065f46;border:0;border-radius:999px;padding:5px 14px;font-size:14px;font-weight:700;font-family:inherit;cursor:pointer}
 .stat .see:active{transform:scale(.96)}
+.suggest{position:relative;z-index:5;background:#fff;border-radius:14px;margin-top:8px;overflow:hidden;box-shadow:0 10px 28px rgba(0,0,0,.25);display:none;text-align:left}
+.suggest button{display:block;width:100%;text-align:left;background:#fff;border:0;border-bottom:1px solid #eef2f0;padding:11px 14px;font-size:15.5px;font-family:inherit;color:#12261f}
+.suggest button small{color:#047857;font-weight:600}
 .ticker{margin:14px 16px 0;display:flex;border:1px solid #e5e7eb;border-radius:12px;overflow:hidden;background:#fff}
 .ticker b{background:#1565c0;color:#fff;padding:9px 16px;font-size:16px;white-space:nowrap}
 .ticker .mq{overflow:hidden;flex:1;display:flex;align-items:center}
@@ -199,7 +202,7 @@ form input:focus,form select:focus,form textarea:focus{border-color:#059669}
   <span class="pill"><i></i>ঝালকাঠি জেলা</span>
   <div class="pinbg">📍</div>
   <h1>আমাদের ঝালকাঠি</h1>
-  <div class="searchbox"><span>🔍</span><input id="hq" placeholder="ডাক্তার, থানা, বাস, ইউনিয়ন খুঁজুন" onkeydown="if(event.key==='Enter')openSearch(this.value)"><button onclick="openSearch(document.getElementById('hq').value)">খুঁজুন</button></div>
+  <div class="searchbox"><span>🔍</span><input id="hq" placeholder="ডাক্তার, থানা, বাস, ইউনিয়ন খুঁজুন" oninput="suggest(this.value)" onkeydown="if(event.key==='Enter')openSearch(this.value)"><button onclick="openSearch(document.getElementById('hq').value)">খুঁজুন</button></div><div class="suggest" id="suggest"></div>
   <div class="chips">জনপ্রিয়:
    <button onclick="openCat('bus')">🚌 বাস কাউন্টার</button><button onclick="openCat('doctor')">ডাক্তার</button><button onclick="openCat('police')">থানা</button><button onclick="openCat('blood')">রক্তদান</button><button onclick="openCat('hospital')">হাসপাতাল</button>
   </div>
@@ -228,6 +231,7 @@ form input:focus,form select:focus,form textarea:focus{border-color:#059669}
   <button class="btn" onclick="shareApp()">📤 অ্যাপটি শেয়ার করুন</button>
   <p style="margin-top:12px">জরুরি: <a href="tel:999"><b>৯৯৯</b></a> · স্বাস্থ্য বাতায়ন <a href="tel:16263"><b>১৬২৬৩</b></a> · তথ্য সেবা <a href="tel:333"><b>৩৩৩</b></a></p>
   <p>তথ্য সরকারি ও প্রকাশ্য সূত্র থেকে সংগৃহীত; যাচাই: ১৩ ডিসেম্বর ২০২৬।</p>
+  <p style="margin-top:10px">👥 মোট ভিজিটর<br><img src="https://visitor-badge.laobi.icu/badge?page_id=hmshahinalom69.Jhalokathi-distric&left_text=visitors&left_color=%23065F46&right_color=%23047857" alt="মোট ভিজিটর সংখ্যা" style="margin-top:6px;height:24px"></p>
  </div>
 </div>
 
@@ -554,6 +558,24 @@ function renderSearch(){var q=($('sq').value||'').trim(),out=[];
  (DATA.doctor||[]).forEach(function(r){if((r[0]+r[1]).indexOf(q)>-1)out.push('<button class="sres" onclick="openCat(\'doctor\')"><span style="font-size:24px">🩺</span><span><b>'+esc(r[0])+'</b><small>'+esc(r[1].slice(0,70))+'…</small></span></button>')});
  Object.keys(DATA).forEach(function(k){if(k==='doctor')return;(DATA[k]||[]).forEach(function(r){if(r[0].indexOf(q)>-1){var c=CATS.filter(function(x){return x[0]===k})[0];out.push('<button class="sres" onclick="openCat(\''+k+'\')"><span style="font-size:24px">'+(c?c[2]:'•')+'</span><span><b>'+esc(r[0])+'</b><small>'+(c?c[1]:k)+'</small></span></button>')}})})}
  $('sresults').innerHTML=out.length?out.slice(0,60).join(''):'<p style="color:#777;text-align:center;padding:24px">কিছু পাওয়া যায়নি। অন্য শব্দে খুঁজুন।</p>'}
+
+var SEARCHIDX=null;
+function buildIdx(){if(SEARCHIDX)return SEARCHIDX;SEARCHIDX=[];
+ CATS.forEach(function(c){SEARCHIDX.push({t:c[1],cat:c[0],label:'বিভাগ'})});
+ Object.keys(DATA).forEach(function(k){var c=CATS.filter(function(x){return x[0]===k})[0];
+  (DATA[k]||[]).forEach(function(r){SEARCHIDX.push({t:r[0],d:r[1]||'',ph:r[2]||'',cat:k,label:c?c[1]:k})})});
+ UPAZILA.forEach(function(u,i){SEARCHIDX.push({t:u.name+' উপজেলা',upa:i,label:'উপজেলা'});
+  u.unions.forEach(function(x){SEARCHIDX.push({t:x[0]+' ইউনিয়ন',upa:i,label:u.name})})});
+ return SEARCHIDX}
+function suggest(q){var box=$('suggest');q=(q||'').trim().toLowerCase();
+ if(q.length<1){box.style.display='none';return}
+ var hits=buildIdx().filter(function(x){return (x.t+' '+(x.d||'')+' '+(x.ph||'')).toLowerCase().indexOf(q)>-1}).slice(0,8);
+ if(!hits.length){box.style.display='none';return}
+ box.innerHTML=hits.map(function(x,i){return '<button onclick="goSuggest('+i+')">'+esc(x.t)+' <small>'+esc(x.label)+'</small></button>'}).join('');
+ box._hits=hits;box.style.display='block'}
+function goSuggest(i){var x=$('suggest')._hits[i];$('suggest').style.display='none';
+ if(x.upa!==undefined){openUpa(x.upa);return}
+ openCat(x.cat);$('dq').value=x.t.split(' (')[0];renderList()}
 function renderHome(){
  var first=['boat','bus','emergency','doctor','hospital','blood','police','fire'];
  var ordered=first.map(function(id){return CATS.filter(function(c){return c[0]===id})[0]}).filter(Boolean)
