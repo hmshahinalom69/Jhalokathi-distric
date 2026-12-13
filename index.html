@@ -48,7 +48,8 @@ header{position:sticky;top:0;z-index:60;background:#fff;display:flex;align-items
 .ticker{margin:14px 16px 0;display:flex;border:1px solid #e5e7eb;border-radius:12px;overflow:hidden;background:#fff}
 .ticker b{background:#1565c0;color:#fff;padding:9px 16px;font-size:16px;white-space:nowrap}
 .ticker .mq{overflow:hidden;flex:1;display:flex;align-items:center}
-.ticker .mq p{white-space:nowrap;color:#d81b1b;font-weight:600;font-size:15px;padding-left:100%;animation:mq 26s linear infinite}
+.ticker .mq p{white-space:nowrap;color:#d81b1b;font-weight:600;font-size:15px;padding-left:100%;animation:mq 40s linear infinite}
+.ticker .mq a{color:#d81b1b;text-decoration:none}
 @keyframes mq{to{transform:translateX(-100%)}}
 section{padding:26px 16px 4px}
 section h2{font-size:27px;font-weight:700;color:#0b2e24;line-height:1.3}
@@ -213,7 +214,7 @@ form input:focus,form select:focus,form textarea:focus{border-color:#059669}
    <div class="stat"><b>৪</b><small>সরকারি হাসপাতাল ও স্বাস্থ্য কমপ্লেক্স</small><button class="see" onclick="openCat('hospital')">দেখুন ›</button></div>
   </div>
  </div>
- <div class="ticker"><b>নোটিশ</b><div class="mq"><p>জরুরি প্রয়োজনে কল করুন ৯৯৯ • স্বাস্থ্য বাতায়ন ১৬২৬৩ • ঝালকাঠি সদর হাসপাতাল ০১৭০১-২৪৮১৯১ • ভিমরুলি ভাসমান পেয়ারা বাজার মৌসুমে প্রতিদিন সকাল ৭টা–দুপুর ১২টা • সরকারি তথ্য ও সেবা ৩৩৩</p></div></div>
+ <div class="ticker"><b>🔴 সর্বশেষ সংবাদ</b><div class="mq"><p id="newsticker">খবর লোড হচ্ছে…</p></div></div>
 
 
  <button class="submit-highlight" onclick="openSubmit()" aria-label="তথ্য যোগ করুন">
@@ -531,7 +532,8 @@ function sendSubmission(e,channel){
 }
 function savePost(e){e.preventDefault();var posts=store('jkt-posts')||[];
  posts.unshift({id:Date.now(),cat:$('p-cat').value,title:$('p-title').value.trim(),desc:$('p-desc').value.trim(),phone:$('p-phone').value.trim()});
- store('jkt-posts',posts);e.target.reset();renderHome();renderSvc();renderMyPosts();alert('✅ পোস্ট সেভ হয়েছে! সংশ্লিষ্ট বিভাগে দেখা যাবে।')}
+ store('jkt-posts',posts);e.target.reset();
+renderHome();renderSvc();renderMyPosts();alert('✅ পোস্ট সেভ হয়েছে! সংশ্লিষ্ট বিভাগে দেখা যাবে।')}
 function renderMyPosts(){var posts=store('jkt-posts')||[];
  $('myposts').innerHTML=posts.length?posts.map(function(p){var c=CATS.filter(function(x){return x[0]===p.cat})[0];
  return cardHTML([p.title,p.desc,p.phone],c?c[1]:'')+'<button class="del" onclick="delPost('+p.id+')">🗑 মুছুন</button>'}).join('')
@@ -594,6 +596,20 @@ $('drawerlist').innerHTML=CATS.map(function(c){return '<button class="di" onclic
 $('emglist').innerHTML=(DATA.emergency||[]).map(function(r){return cardHTML(r,'',true)}).join('');
 $('noticelist').innerHTML=(DATA.today||[]).map(function(r){return cardHTML(r,'খবর')}).join('')
  +'<div class="card"><h3>📢 জরুরি নোটিশ</h3><p>জরুরি প্রয়োজনে ৯৯৯, স্বাস্থ্য বাতায়ন ১৬২৬৩, সরকারি তথ্য সেবা ৩৩৩ — যেকোনো সময় কল করা যায়।</p><a class="call red" href="tel:999">📞 ৯৯৯ কল করুন</a></div>';
+var FALLBACK_NEWS=[{"date": "১৩ ডিসেম্বর", "source": "ইত্তেফাক", "title": "ঝালকাঠিতে থানার কক্ষে এসআইয়ের টাকা লেনদেনের ভিডিও ভাইরাল", "url": "https://www.ittefaq.com.bd/826043/"}, {"date": "১৩ ডিসেম্বর", "source": "বাংলা ট্রিবিউন", "title": "থানার ভেতরে এসআইয়ের অর্থ লেনদেনের ভিডিও ভাইরাল, যাচাই করছে পুলিশ", "url": "https://www.banglatribune.com/country/barishal/987092/"}, {"date": "১৩ ডিসেম্বর", "source": "South BD News 24", "title": "ঘন কুয়াশার চাদরে ঢাকা ঝালকাঠি, ব্যাহত স্বাভাবিক জনজীবন", "url": "https://www.southbdnews24.com/printpaper/?post_id=17649"}, {"date": "১২ ডিসেম্বর", "source": "bdnews24", "title": "ঝালকাঠিতে সাংবাদিকের ওপর হামলা, জড়িতদের গ্রেপ্তার ও বিচার দাবি", "url": "https://bangla.bdnews24.com/samagrabangladesh/87joduakwu"}, {"date": "১২ ডিসেম্বর", "source": "কাঠালিয়া প্রতিদিন", "title": "ঝালকাঠিতে সাংবাদিকের ওপর হামলার প্রতিবাদে মানববন্ধন", "url": "https://kathaliaprotidin.com/category/%e0%a6%9d%e0%a6%be%e0%a6%b2%e0%a6%95%e0%a6%be%e0%a6%a0%e0%a6%bf/"}, {"date": "৯ ডিসেম্বর", "source": "কাঠালিয়া প্রতিদিন", "title": "ঝালকাঠি-১ আসনের সাবেক সংসদ সদস্য ব্যারিস্টার শাহজাহান ওমরকে ফের গ্রেফতার", "url": "https://kathaliaprotidin.com/"}, {"date": "৮ ডিসেম্বর", "source": "প্রথম আলো", "title": "ঝালকাঠিতে আদালত ভবনের ফটকে বিষপানের চেষ্টা, নারী গ্রেপ্তার", "url": "https://www.prothomalo.com/bangladesh/district/quj02s0yfp"}];
+function renderNews(items){var el=$('newsticker');if(!el)return;
+ el.innerHTML=items.map(function(n){return '<a href="'+n.url+'" target="_blank" rel="noopener">📰 '+esc(n.title)+' <small>('+esc(n.source)+(n.date?', '+esc(n.date):'')+')</small></a>'}).join(' &nbsp;•&nbsp; ')}
+function loadNews(){renderNews(FALLBACK_NEWS);
+ var feeds=['https://kathaliaprotidin.com/category/%e0%a6%9d%e0%a6%be%e0%a6%b2%e0%a6%95%e0%a6%be%e0%a6%a0%e0%a6%bf/feed/','https://www.southbdnews24.com/feed/'];
+ var got=[];
+ feeds.forEach(function(f){fetch('https://api.rss2json.com/v1/api.json?rss_url='+encodeURIComponent(f))
+  .then(function(r){return r.json()}).then(function(j){
+   if(j&&j.items){j.items.forEach(function(it){
+    if(f.indexOf('southbd')>-1&&!/(ঝালকাঠি|নলছিটি|রাজাপুর|কাঠালিয়া|কাঁঠালিয়া)/.test(it.title))return;
+    got.push({title:it.title,url:it.link,source:f.indexOf('southbd')>-1?'South BD News 24':'কাঠালিয়া প্রতিদিন',date:(it.pubDate||'').slice(0,10)})});
+    if(got.length)renderNews(got.slice(0,10).concat(FALLBACK_NEWS.slice(0,3)))}
+  }).catch(function(){})})}
+loadNews();
 renderHome();renderSvc();renderUpa();
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(){})}
 </script></body></html>
