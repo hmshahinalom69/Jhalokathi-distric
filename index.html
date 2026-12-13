@@ -1876,11 +1876,13 @@ function aiSend(e){e.preventDefault();if(AI_WANT)aiMicStop();var v=$('aiq').valu
  var deferred=null,bar=document.createElement('div');bar.id='installbar';
  bar.innerHTML='<img src="icon-192.png" alt=""><b>আমাদের ঝালকাঠি অ্যাপ<br><small>ফোনে install করুন — অফলাইনেও চলবে</small></b><button id="ibgo">Install</button><button class="x" id="ibx" aria-label="বন্ধ">✕</button>';
  document.body.appendChild(bar);
- function show(){if(/AmaderJhalokatiApp/.test(navigator.userAgent))return;if(!localStorage.getItem('jkt-install-dismissed')&&!window.matchMedia('(display-mode: standalone)').matches)bar.style.display='flex'}
+ function seen(){try{if(localStorage.getItem('jkt-install-dismissed')||localStorage.getItem('jkt-install-shown'))return true}catch(e){}return /(?:^|; )jkt-install-(?:dismissed|shown)=1/.test(document.cookie)}
+ function mark(k){try{localStorage.setItem(k,'1')}catch(e){}try{document.cookie=k+'=1; max-age=315360000; path=/; SameSite=Lax'}catch(e){}}
+ function show(){if(/AmaderJhalokatiApp/.test(navigator.userAgent))return;if(seen()||window.matchMedia('(display-mode: standalone)').matches||navigator.standalone)return;mark('jkt-install-shown');bar.style.display='flex'}
  window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferred=e;show()});
- document.getElementById('ibgo').onclick=function(){if(deferred){deferred.prompt();deferred.userChoice.then(function(){bar.style.display='none';deferred=null})}else{alert('Browser menu (⋮) থেকে “Install app / Add to Home screen” চাপ দিন।')}};
- document.getElementById('ibx').onclick=function(){bar.style.display='none';try{localStorage.setItem('jkt-install-dismissed','1')}catch(e){}};
- window.addEventListener('appinstalled',function(){bar.style.display='none'});
+ document.getElementById('ibgo').onclick=function(){if(deferred){deferred.prompt();deferred.userChoice.then(function(){bar.style.display='none';mark('jkt-install-dismissed');mark('jkt-install-shown');deferred=null})}else{alert('Browser menu (⋮) থেকে “Install app / Add to Home screen” চাপ দিন।')}};
+ document.getElementById('ibx').onclick=function(){bar.style.display='none';mark('jkt-install-dismissed');mark('jkt-install-shown')};
+ window.addEventListener('appinstalled',function(){bar.style.display='none';mark('jkt-install-dismissed');mark('jkt-install-shown')});
  if(/iphone|ipad/i.test(navigator.userAgent)&&!navigator.standalone)setTimeout(show,2500);
  /* scroll card in/out */
  var SEL='.card,.stat,.svc,.unioncard,.place,.person,.icat,.upacard,.upacat';
