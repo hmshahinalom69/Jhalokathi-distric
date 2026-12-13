@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "app.netlify.amaderjhalokati",
+        "sha256_cert_fingerprints": ["2C:1E:D9:C7:06:17:5E:7F:53:B2:F3:35:3D:27:BF:DE:D1:3F:51:A0:08:20:83:F1:37:D7:F4:51:F7:B9:C1:86"]
+      }
+    }]
