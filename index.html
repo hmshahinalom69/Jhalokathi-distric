@@ -463,7 +463,7 @@ function upaSecHTML(id,icon,title,rows,compact){
  var body;
  if(!rows.length)body='<p style="color:#6b7280">এই উপজেলার তথ্য শীঘ্রই যোগ হবে। জানা থাকলে নিচের “তথ্য যোগ করুন” বাটনে পাঠান।</p>';
  else if(compact)body=rows.map(function(r){return '<div class="edurow"><b>'+esc(r[0])+'</b><small>'+esc(r[1]||'')+(r[2]?' • 📞 '+bn(r[2]):'')+'</small></div>'}).join('');
- else body=rows.map(function(r){return personHTML(r[0],r[1]||'',r[2]||','')+(r[3]?'<br><a class="call" style="background:#1877f2" href="'+r[3]+'" target="_blank" rel="noopener">👥 Facebook গ্রুপ</a>':'')}).join('');
+ else body=rows.map(function(r){return personHTML(r[0],r[1]||'',r[2]||'','')+(r[3]?'<br><a class="call" style="background:#1877f2" href="'+r[3]+'" target="_blank" rel="noopener">👥 Facebook গ্রুপ</a>':'')}).join('');
  return '<div class="card upasec" id="upa-'+id+'"><h3><span class="sic">'+icon+'</span>'+title+'<span class="cnt2">'+bn(rows.length)+'টি</span></h3>'+body+'</div>'}
 function openUpa(i){var u=UPAZILA[i];navPush('#/upazila/'+i);drawer(false);
  $('upatitle').textContent=u.name+' উপজেলা';
