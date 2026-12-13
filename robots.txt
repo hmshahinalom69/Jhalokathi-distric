@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://hmshahinalom69.github.io/Jhalokathi-distric/sitemap.xml
