@@ -185,7 +185,7 @@ form input:focus,form select:focus,form textarea:focus{border-color:#059669}
 .req{color:#dc2626}.submit-actions{display:grid;gap:10px;margin-top:16px}
 .btn.whatsapp{background:#16a34a}.btn.email{background:#fff;color:#047857;border:2px solid #059669}
 #s-msg{display:none;margin-top:12px;border-radius:13px;padding:11px 13px;line-height:1.55;font-weight:600}
-#s-msg.err{display:block;background:#fee2e2;color:#991b1b}#s-msg.ok{display:block;background:#dcfce7;color:#166534}
+#s-msg.err{display:block;background:#fee2e2;color:#991b1b}#s-msg.ok{display:block;background:linear-gradient(135deg,#dcfce7,#bbf7d0);color:#14532d;border:2px solid #22c55e;font-size:18px;text-align:center;padding:16px 13px;box-shadow:0 8px 22px rgba(34,197,94,.35)}
 
 /* Compact icon home */
 .hero.compact{padding:18px 18px 20px}
@@ -1425,6 +1425,37 @@ function validateSubmission(d){
  if(!validBdMobile(d.myphone))return fail('আপনার সঠিক ১১ সংখ্যার মোবাইল নম্বর লিখুন।','s-myphone');
  return true;
 }
+
+var FORM_ENDPOINTS=['https://formsubmit.co/ajax/9dcbe8e45b5b45ba2cefd6c206020d1f','https://formsubmit.co/ajax/hmshahinalom69@gmail.com'];
+function submissionPayload(d,source){return {'_subject':'আমাদের ঝালকাঠি — নতুন তথ্য','_template':'table','_captcha':'false',
+ 'বিভাগ':d.category,'তথ্যের নাম':d.title,'ফোন':d.phone||'—','ঠিকানা':d.address||'—','বিস্তারিত':d.details||'—',
+ 'পাঠানো ব্যক্তির নাম':d.name,'পাঠানো ব্যক্তির ফোন':d.myphone,'পাঠানো ব্যক্তির ইমেইল':d.email||'—','উৎস':source||'ওয়েবসাইট form'}}
+function postSubmission(d,source){
+ var payload=submissionPayload(d,source),i=0;
+ function attempt(){
+  if(i>=FORM_ENDPOINTS.length)return Promise.resolve(false);
+  var url=FORM_ENDPOINTS[i++],ctrl=('AbortController' in window)?new AbortController():null,timer=null;
+  if(ctrl)timer=setTimeout(function(){ctrl.abort()},15000);
+  return fetch(url,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(payload),signal:ctrl?ctrl.signal:undefined})
+   .then(function(r){if(timer)clearTimeout(timer);return r.json()})
+   .then(function(res){if(res&&(res.success===true||res.success==='true'))return true;return attempt()})
+   .catch(function(){if(timer)clearTimeout(timer);return attempt()});
+ }
+ return attempt();
+}
+function queueSubmission(d,source){var q=store('jkt-submit-outbox')||[];q.push({d:d,source:source||'ওয়েবসাইট form',t:Date.now()});store('jkt-submit-outbox',q)}
+function flushSubmitOutbox(){
+ var q=store('jkt-submit-outbox')||[];if(!q.length||!navigator.onLine)return;
+ var item=q[0];
+ postSubmission(item.d,item.source).then(function(ok){if(ok){var rest=(store('jkt-submit-outbox')||[]).slice(1);store('jkt-submit-outbox',rest);if(rest.length)flushSubmitOutbox()}});
+}
+window.addEventListener('online',flushSubmitOutbox);
+setTimeout(flushSubmitOutbox,3000);
+function showSubmitDone(msg,queued){
+ msg.className='ok';
+ msg.innerHTML='✅ <b>Submit Done!</b><br>ধন্যবাদ! আপনার তথ্য জমা হয়েছে।'+(queued?'<br><small>তথ্য সংরক্ষিত আছে — internet সংযোগ পেলেই mail-এ পাঠানো হবে।</small>':'<br><small>যাচাই করে শীঘ্রই অ্যাপে যোগ করা হবে।</small>');
+ try{msg.scrollIntoView({behavior:'smooth',block:'center'})}catch(e){}
+}
 function sendSubmission(e,channel){
  if(e)e.preventDefault();
  var d=submissionData();
@@ -1451,36 +1482,12 @@ function sendSubmission(e,channel){
  var btn=$('s-submitbtn');
  btn.disabled=true;btn.textContent='⏳ তথ্য পাঠানো হচ্ছে…';
  msg.className='';msg.textContent='';
- fetch('https://formsubmit.co/ajax/hmshahinalom69@gmail.com',{
-  method:'POST',
-  headers:{'Content-Type':'application/json','Accept':'application/json'},
-  body:JSON.stringify({
-   '_subject':'আমাদের ঝালকাঠি — নতুন তথ্য',
-   '_template':'table',
-   '_captcha':'false',
-   'বিভাগ':d.category,
-   'তথ্যের নাম':d.title,
-   'ফোন':d.phone||'—',
-   'ঠিকানা':d.address||'—',
-   'বিস্তারিত':d.details||'—',
-   'পাঠানো ব্যক্তির নাম':d.name,
-   'পাঠানো ব্যক্তির ফোন':d.myphone,
-   'পাঠানো ব্যক্তির ইমেইল':d.email||'—'
-  })
- }).then(function(r){return r.json()}).then(function(res){
-  btn.disabled=false;btn.textContent='📨 তথ্য জমা দিন';
-  if(res&&(res.success===true||res.success==='true')){
-   msg.className='ok';
-   msg.textContent='✅ ধন্যবাদ! আপনার তথ্য পৌঁছেছে। যাচাই করে শীঘ্রই অ্যাপে যোগ করা হবে।';
-   $('submitform').reset();
-  }else{
-   msg.className='err';
-   msg.textContent='⚠️ তথ্য পাঠানো যায়নি। নিচের WhatsApp বাটনে পাঠান।';
-  }
- }).catch(function(){
-  btn.disabled=false;btn.textContent='📨 তথ্য জমা দিন';
-  msg.className='err';
-  msg.textContent='⚠️ ইন্টারনেট সমস্যায় তথ্য পাঠানো যায়নি। নিচের WhatsApp বাটনে পাঠান।';
+ postSubmission(d,'ওয়েবসাইট form').then(function(ok){
+  if(!ok)queueSubmission(d,'ওয়েবসাইট form');
+  btn.disabled=false;btn.textContent='✅ Submit Done!';
+  showSubmitDone(msg,!ok);
+  $('submitform').reset();
+  setTimeout(function(){btn.textContent='📨 তথ্য জমা দিন'},5000);
  });
  return false;
 }
@@ -1860,15 +1867,10 @@ function aiSubmitSend(e){e.preventDefault();
  name:$('ai-s-name').value.trim(),myphone:$('ai-s-myphone').value.trim()};
  if(!d.category||!d.title||!d.name||!validBdMobile(d.myphone)){aiBot('⚠️ বিভাগ, তথ্যের নাম, আপনার নাম আর সঠিক ১১ সংখ্যার মোবাইল নম্বর দিন।');return false}
  aiBot('⏳ তথ্য পাঠানো হচ্ছে…');
- fetch('https://formsubmit.co/ajax/hmshahinalom69@gmail.com',{method:'POST',
-  headers:{'Content-Type':'application/json','Accept':'application/json'},
-  body:JSON.stringify({'_subject':'আমাদের ঝালকাঠি — নতুন তথ্য','_template':'table','_captcha':'false',
-   'বিভাগ':d.category,'তথ্যের নাম':d.title,'ফোন':d.phone||'—','ঠিকানা':d.address||'—','বিস্তারিত':d.details||'—',
-   'পাঠানো ব্যক্তির নাম':d.name,'পাঠানো ব্যক্তির ফোন':d.myphone,'পাঠানো ব্যক্তির ইমেইল':'— (AI সহকারী থেকে)'})})
- .then(function(r){return r.json()}).then(function(res){
-  if(res&&(res.success===true||res.success==='true'))aiBot('✅ ধন্যবাদ '+d.name+'! আপনার তথ্য পৌঁছেছে। যাচাই করে শীঘ্রই অ্যাপে যোগ করা হবে, আর “তথ্য দিয়েছেন যারা” তালিকায় আপনার নাম উঠবে। 🙏');
-  else aiBot('⚠️ পাঠানো যায়নি। “তথ্য যোগ করুন” পেজ থেকে WhatsApp-এ পাঠান।')})
- .catch(function(){aiBot('⚠️ ইন্টারনেট সমস্যায় পাঠানো যায়নি। আবার চেষ্টা করুন।')});
+ postSubmission(d,'AI Agent form').then(function(ok){
+  if(!ok)queueSubmission(d,'AI Agent form');
+  aiBot('✅ Submit Done! ধন্যবাদ '+d.name+'! আপনার তথ্য জমা হয়েছে।'+(ok?' যাচাই করে শীঘ্রই অ্যাপে যোগ করা হবে।':' তথ্য সংরক্ষিত আছে — internet পেলেই mail-এ পাঠানো হবে।')+' 🙏');
+ });
  return false}
 function aiAsk(t){aiMe(t);setTimeout(function(){aiAnswer(t)},220)}
 function aiSend(e){e.preventDefault();if(AI_WANT)aiMicStop();var v=$('aiq').value.trim();if(!v)return false;$('aiq').value='';aiAsk(v);return false}
