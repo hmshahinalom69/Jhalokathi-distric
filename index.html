@@ -437,6 +437,19 @@ img{content-visibility:auto}
 .govnotice .gn-foot{display:flex;flex-wrap:wrap;gap:7px;padding:11px 14px;background:#f8fafc;border-top:1px solid #e2e8f0}
 .govnotice .gn-foot a{font-size:12.5px;font-weight:700;color:#0b3d91;background:#dbeafe;border-radius:999px;padding:6px 11px;text-decoration:none}
 .govnotice .gn-foot a:active{background:#bfdbfe}
+
+.uniongrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:0 14px 14px}
+.unioncard{border:0;text-align:left;background:#fff;border-radius:20px;padding:16px 14px;box-shadow:0 6px 20px rgba(6,78,59,.10);cursor:pointer;font-family:inherit}
+.unioncard .uic{font-size:44px;line-height:1;display:block;margin-bottom:8px}
+.unioncard b{font-size:17px;color:#064e3b;display:block}
+.unioncard small{color:#6b7280;display:block;margin-top:3px}
+.unioncard .vc{display:inline-block;margin-top:8px;background:#dcfce7;color:#065f46;font-weight:700;border-radius:999px;padding:3px 10px;font-size:13px}
+.villagegrid{display:flex;flex-wrap:wrap;gap:8px}
+.vchip{background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46;border-radius:999px;padding:7px 12px;font-weight:600;font-size:14px}
+.ustats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin:12px 0}
+.ustat{background:#fff;border-radius:16px;padding:12px 8px;text-align:center;box-shadow:0 4px 14px rgba(6,78,59,.08)}
+.ustat .n{font-size:20px;font-weight:800;color:#047857}
+.ustat small{color:#6b7280}
 </style></head><body>
 <div id="app">
 <header>
@@ -564,6 +577,13 @@ img{content-visibility:auto}
  <section style="padding-top:10px"><h2 id="unionhead"></h2><p class="ssub">প্রতিটি ইউনিয়ন পরিষদের প্রশাসক/চেয়ারম্যান ও সচিবের যোগাযোগ।</p></section>
  <div class="noticebar">ℹ️ ডিসেম্বর ২০২৬: পোনাবালিয়া ছাড়া ৩১টি ইউনিয়নে নির্বাচিত চেয়ারম্যানের মেয়াদ শেষে সরকারি <b>প্রশাসক</b> দায়িত্বে আছেন। সাবেক চেয়ারম্যান (২০২১–২০২৬) ও সচিবের নম্বর সরকারি/প্রকাশ্য সূত্র থেকে দেওয়া — কল করার আগে যাচাই করুন।</div>
  <div id="unionlist"></div>
+</div>
+
+
+<!-- UNION DETAIL -->
+<div class="view" id="v-uniondetail">
+ <div class="backbar"><button onclick="historyBack()">← ফিরুন</button><h2 id="uniontitle"></h2></div>
+ <div id="unionbody"></div>
 </div>
 
 <!-- POPULATION -->
@@ -734,18 +754,20 @@ function parseRoute(h){h=(h||'').replace(/^#\/?/,'');var p=h.split('/').filter(B
  if(!p.length)return{view:'home'};
  if(p[0]==='cat'&&p[1])return{view:'cat',id:p[1]};
  if(p[0]==='upazila'&&p[1]!==undefined&&p[1]!=='')return{view:'upa',i:parseInt(p[1],10)};
+ if(p[0]==='union'&&p[1]!==undefined)return{view:'union',i:parseInt(p[1],10),j:parseInt(p[2]||'0',10)};
  return{view:p[0]}}
 function applyRoute(){var r=parseRoute(location.hash);restoring=true;
  try{
   if(r.view==='cat')openCat(r.id);
   else if(r.view==='upa'&&UPAZILA[r.i])openUpa(r.i);
+  else if(r.view==='union'&&UPAZILA[r.i])openUnion(r.i,r.j);
   else if(r.view==='population'){renderPop();show('population')}
   else if(['home','upazila','services','emergency','account','notice','submit','atoz'].indexOf(r.view)>-1)show(r.view);
   else show('home');
  }finally{restoring=false}}
 window.addEventListener('popstate',applyRoute);
-function show(v){if(['detail','upadetail'].indexOf(v)<0)navPush(v==='home'?'#/':'#/'+v);document.querySelectorAll('.view').forEach(function(x){x.classList.remove('on')});$('v-'+v).classList.add('on');
- var nav={detail:'services',upadetail:'upazila',notice:'home',submit:'home',atoz:'home'}[v]||v;
+function show(v){if(['detail','upadetail','uniondetail'].indexOf(v)<0)navPush(v==='home'?'#/':'#/'+v);document.querySelectorAll('.view').forEach(function(x){x.classList.remove('on')});$('v-'+v).classList.add('on');
+ var nav={detail:'services',upadetail:'upazila',uniondetail:'upazila',notice:'home',submit:'home',atoz:'home'}[v]||v;
  document.querySelectorAll('#bnav button').forEach(function(b){b.classList.toggle('on',b.dataset.v===nav)});
  if(['home','upazila','services','emergency','account'].indexOf(v)>-1)lastView=v;
  window.scrollTo(0,0);
@@ -848,18 +870,43 @@ function openUpa(i){var u=UPAZILA[i];navPush('#/upazila/'+i);drawer(false);
   +icons
   +secs.map(function(x){return x[0]==='union'?'<div id="union-slot"></div>':upaSecHTML(x[0],x[1],u.name+' — '+x[2],x[3],x[0]==='education')}).join('');
  $('unionhead').textContent='🏘️ '+u.name+'র '+bn(u.unions.length)+'টি ইউনিয়ন';
- $('unionlist').innerHTML=u.unions.map(function(x,j){
-  return '<div class="card union"><h3><span class="folder">📁</span>'+bn(j+1)+'নং '+esc(x[0])+' ইউনিয়ন</h3>'
-   +personHTML('বর্তমান দায়িত্বে',x[1],'','প্রশাসকের নম্বর প্রকাশিত হয়নি')
-   +personHTML('সাবেক চেয়ারম্যান (২০২১–২০২৬)',x[2],x[3],'')
-   +personHTML('সচিব / প্রশাসনিক কর্মকর্তা',x[4],x[5],x[6])
-   +(x[7]?'<div class="person"><small>ইউনিয়ন ওয়েবসাইট</small><br><a class="call ghost" href="https://'+x[7]+'" target="_blank" rel="noopener">🌐 '+x[7]+'</a></div>':'')
-   +'</div>'}).join('');
+ $('unionlist').innerHTML='<div class="uniongrid">'+u.unions.map(function(x,j){var inf=UNIONINFO[i+'-'+j]||{};var vc=(inf.v?inf.v.length:0);
+  return '<button class="unioncard" onclick="openUnion('+i+','+j+')"><span class="uic">🏘️</span><b>'+bn(j+1)+'নং '+esc(x[0])+'</b><small>ইউনিয়ন পরিষদ</small><span class="vc">🏡 '+bn(vc)+'টি গ্রাম</span><small style="margin-top:8px">সচিব: '+esc(x[4])+'</small><small style="color:#047857;font-weight:700;margin-top:6px">ভিতরে দেখুন →</small></button>'}).join('')+'</div>';
  var slot=document.getElementById('union-slot');
  if(slot){var uh=$('unionhead').parentNode,nb=document.querySelector('#v-upadetail .noticebar'),ul=$('unionlist');
   slot.appendChild(uh);if(nb)slot.appendChild(nb);slot.appendChild(ul);
   uh.id='upa-union';uh.classList.add('upasec')}
  show('upadetail');window.scrollTo(0,0)}
+
+var UNIONINFO={"0-0": {"v": ["বালিঘোনা", "বড়ো একসারাপাড়া", "বেড়মহল", "ভারুকাঠি", "দশকাহানিয়া", "হোসেনপুর", "জুটিয়া", "কাঁচাবালিয়া", "পোশাণ্ডা", "রামচন্দ্রপুর", "রমজানকাঠি", "স্বরাকাঠি", "তেরোআনা", "উদচড়া"], "a": 3737, "p": 19006}, "0-1": {"v": ["আলোকদিয়া", "আসিয়ার", "বাহরামপুর", "বহেরদিয়া", "বাজিতপুর", "বালকদিয়া", "বিভিষণকাঠি", "বিনয়কাঠি", "বিষ্ণুদিয়া", "মানপাশা", "গগণ", "গরঙ্গা", "গোয়ালদি মুসুরিয়া", "কালিয়ার গোপ", "কল্যাণকাঠি", "কান্দারঘাটি", "খাগতিয়া", "মুরাসাতা", "নকতা", "সৈয়দকাঠি", "শিবাইকাঠি", "শুভঙ্করকাঠি", "সুগন্ধিয়া", "উত্তমনগর", "সঞ্জয়পুর", "জালালকাঠি"], "a": 4174, "p": 20898}, "0-2": {"v": ["বাউকাঠি", "ডাউকাঠি", "বেত্রা", "বীরসেনা", "দোগালচিরা", "দ্বোয়ারিয়াপুর", "হিমানন্দকাঠি", "জগদীশপুর", "কাফুরকাঠি", "কালীয়ান্দার", "খাদাইখিরা", "মকরমপুর", "নবগ্রাম", "পারমহল", "রামপুরশিবপুর", "শতদাসকাঠি", "শিমুলেশ্বর", "শিমুলিয়া", "শোলাখিরা", "স্বল্পসেনা"], "a": 3233, "p": 17606}, "0-3": {"v": ["আইহার", "পিপলিতা", "চৌদ্দব্রম", "ডাকুয়াপাড়া", "কেওড়া", "মহতপুর", "গদ্দাইকলাতি", "নৈকাঠি", "নেহালপুর", "পাকমহর", "নওহাটা", "তারুলি", "শ্রীপতিকাঠি", "রামনগর", "রানামাটি", "বাদলাখান", "সংগ্রামনীল", "সারংগল", "বামনীকাঠি"], "a": 2507, "p": 11749}, "0-4": {"v": ["বেউখির", "কামিল কান্দার", "ভিমরুলি", "বিসাইনখান", "ডুমুরিয়া", "গোবিন্দধবল", "আদুকাঠি", "গোয়ালকান্দার", "গোপিনাথকাঠি", "খাজুরা", "বিচুমপুর", "খোরদ বড়োহার", "কীর্তিপাশা", "মিরাকাঠি", "পঞ্জিপুহারিপাড়া", "রুনশি", "সংকর ধবল", "সাসাহাঙ্গা", "আলীপুর", "গোবিন্দপুর", "তারপাশা", "বাউলকান্দা", "থান সিনহাপুর", "বৈরামপুর", "রমানাথপুর"], "a": 4816, "p": 16815, "rc": 27}, "0-5": {"v": ["আগলপাশা", "আগরবাড়ি", "বাদলকাঠি", "বড়াইগতি", "বাসন্ডা", "বেতলছ", "বিকনা", "চামটা", "চৌপালা", "দারকি", "ধরা খানা", "ডোমিজুড়ি", "জয়সি", "কুনিহারি", "লেসপ্রতাপ", "সম্বলকাঠি", "কৃষ্ণকাঠি"], "a": 2099, "p": 15102}, "0-6": {"v": ["চাঁদপুরা", "চাঁদপুর", "খুলনা", "ছিলারিস", "দেউরি", "আতাকাঠি", "দিয়াকুল", "হাজারাগাতি", "ইচ্ছালিয়া", "কিষ্টকাঠি", "মাহাদীপুর", "মির্জাপুর", "নাগপাড়া", "নরুল্লাপুর", "বাওতিতা", "পোনাবালিয়া", "প্রতাপমহল", "রাজাপুর"], "a": 1494, "p": 16360}, "0-7": {"v": ["বেরপাশা", "ভাটারাকান্দা", "বিন্নাপাড়া", "সাচিলাপুর", "চারুখান", "ছত্রকান্দা", "কেষ্টকাঠি", "দেউলকাঠি", "গাবখান", "রূপসীয়া", "যোগেশ্বর", "ওস্তাখান", "সুলতানপুর", "বৈদারাপুর", "চরকাঠি"], "a": 3705, "p": 14761, "rc": 17}, "0-8": {"v": ["বারুহার", "শ্রীমন্তকাঠি", "গরেঙ্গল", "সেওতা", "রাজপাশা", "বংকুড়া", "মির্জাপুর", "গুয়াটন", "কুতুবকাঠি", "নন্দীকাঠি", "নওয়াপাড়া", "বেজখান", "প্রতাপপুর", "শিরযুগ"], "a": 3211, "p": 16402}, "0-9": {"v": ["বাড়ইআরা", "বেড়কাঠি", "চাচৈর", "দিবাকরকাঠি", "হাবিরকাঠি", "হরিপাশা", "লাটিমসর", "নাইয়রি", "নথুল্লাবাদ", "পিরাণ্ডা", "সাবাংগল"], "a": 3985, "p": 13620}, "1-0": {"v": ["বাহারামপুর", "ভৈরবপাশা", "প্রেমহর", "ধাপর", "ঈশ্বরকাঠি", "লক্ষণকাঠি", "প্রতাপ মাদারা", "রায়পাশা", "রূপচন্দ্রপুর", "ষাইটপাকিয়া", "উত্তমাবাদ"], "a": 4167, "p": 17211, "py": 2022, "rc": 13}, "1-1": {"v": ["আমিরাবাদ", "দহরপাড়া", "দুবিল", "কারুয়াকাঠি", "কাতিপাড়া", "খাওখির", "উত্তর মগড়", "দক্ষিণ মগড়", "মিরহার", "শ্রীরামপুর", "সুজাবাদ", "রায়াপুর"], "a": 4365, "p": 16353, "py": 2022}, "1-2": {"v": ["বারইকরন", "জগন্নাথপুর", "সরই", "কুলকাঠী", "পাওতা", "হাড়ীখালী", "দেলদুয়ার", "তৌকাঠী", "হয়বৎপুর", "কাপড়কাঠী", "বিহংগল", "আখরপাড়া", "বিকপাশা"], "a": 4973, "p": 17002, "py": 2022}, "1-3": {"v": ["ভেরনবাড়িয়া", "কাতিপাড়া", "ছৈলাবুনিয়া", "হদুয়া", "ইসলামাবাদ", "কপালবেড়া", "নলবুনিয়া", "উত্তর রানাপাশা", "দক্ষিণ রানাপাশা", "তেঁতুলবাড়িয়া"], "a": 4251, "p": 10037, "py": 2022}, "1-4": {"v": ["গোপালপুর", "নেলবুনিয়া", "ইচ্ছাপাশা", "বোজপুর", "মাদারঘোনা", "মাজকুড়নি", "বৈতারা", "গোদন্ডা", "সাইয়ার", "সুবিদপুর"], "a": 4348, "p": 13207, "py": 2022, "rc": 12}, "1-5": {"v": ["আজিমপুর", "ডহরা", "মুখিয়া", "বিন্দুঘোষ", "বনমাইল", "জামুয়া", "কোকিলা", "কলানিধি", "সরমহল", "কুশঙ্গল", "সেওতা", "ভাউমহল", "মানপাশা", "ফয়রা"], "a": 4437, "p": 13928, "py": 2022}, "1-6": {"v": ["গোবিন্দপুর", "ভবানীপুর", "চাঁদপুর", "ডেবড়া", "হারদাল", "খাগড়াখানা", "খুলনা", "কুড়ালিয়া", "নাচনমহল", "পশ্চিম সেওতা"], "a": 3418, "p": 12439, "py": 2022, "rc": 14}, "1-7": {"v": ["অভয়নীল", "নরগোনা", "ভাটিয়া", "বিরাট", "চৌদ্দবুড়িয়া", "কাঠগর", "বাটাজোর", "পীতাম্বরগঞ্জ", "দেওপাশা", "গোচারা", "জয়কলস", "আওরাবুনিয়া", "শ্রীরামপুর", "খিরাকাঠি", "মাধবপাশা", "মালোয়ার", "চন্দ্রকান্দা", "ফুলবাড়ি", "রাজপাশা", "রাজনগর", "সিদ্ধকাঠি", "তেওলা"], "a": 4440, "p": 14118, "py": 2022, "rc": 23}, "1-8": {"v": ["ভরতকাঠি", "রাজাখালী", "বীরনারায়ণ", "তিমিরকাঠি", "দুধারিয়া", "দপদপিয়া", "গোয়ালকাঠি", "নরোত্তমপুর", "জুরকাঠি", "কায়া", "রমনাকাঠি", "শেখেরকাঠি"], "a": 7727, "p": 25845, "py": 2022, "rc": 16}, "1-9": {"v": ["বৈশাখিয়া", "আমতলী", "পূর্ব কামদেবপুর", "পশ্চিম কামদেবপুর", "মধ্য কামদেবপুর", "দক্ষিণ কামদেবপুর", "কাঁটাখালী", "মালুহার", "রাজাবাড়িয়া"], "a": 4824, "p": 15094, "py": 2022}, "2-0": {"v": ["সাতুরিয়া", "নৈকাঠী", "লেবুবুনিয়া", "উত্তর তারাবুনিয়া", "গোয়ালবাড়ী", "গড়ইয়া", "দক্ষিণ তারাবুনিয়া", "রামবাদক"], "a": 6137, "p": 17777}, "2-1": {"v": ["বামনখান", "বামনকাঠী", "আউখিড়া", "ঘিগড়া", "কেওতা", "সাকরাইল", "কানুনীয়া", "পিংড়ী", "সাংগর", "চর সাংগর", "জগইর হাট", "গোপালপুর", "জগন্নাথপুর", "নারিকলে বাড়িয়া", "শুক্তাগড়", "কাঠীপাড়া"], "a": 6476, "p": 20174, "web": "suktagarhup.jhalakathi.gov.bd"}, "2-2": {"v": ["রাজাপুর", "রোলা", "পূর্ব ফুলহার", "পশ্চিম ফুলহার", "বড় কৈবর্তখালী", "ছোট কৈবর্তখালী", "আলগী", "আংগারিয়া", "মনোহরপুর", "পারগোপালপুর", "বারবকপুর"], "a": 7391, "p": 34399, "web": "rajapurup.jhalakathi.gov.bd", "note": "ইউনিয়ন পরিষদ অনুযায়ী ১১টি গ্রাম; নামগুলো প্রকাশ্য তালিকা থেকে — যাচাই চলছে।"}, "2-3": {"v": ["চাড়াখালী", "বড় গালুয়া", "নিজ গালুয়া", "ছোট গালুয়া", "চর গালুয়া", "গালুয়া দুর্গাপুর", "পুটিয়াখালী", "জীবনদাসকাঠী", "কানুদাসকাঠী"], "a": 7509, "p": 33769, "web": "galuaup.jhalakathi.gov.bd"}, "2-4": {"v": ["ভাতকাঠী", "আদাখোলা", "আরুয়া", "উত্তমপুর", "উত্তর উত্তমপুর", "চল্লিশ কাউনিয়া", "দক্ষিণ বড়ইয়া", "পালট", "নিজামিয়া", "চর উত্তমপুর", "চর পালট", "উত্তর আদাখোলা", "বড়ইয়া"], "a": 6738, "p": 20052, "rc": 14}, "2-5": {"v": ["বাঘরী", "হাইলাকাঠী", "চর হাইলাকাঠী", "ইন্দ্রপাশা", "পূর্ব ইন্দ্রপাশা", "পশ্চিম ইন্দ্রপাশা", "চর ইন্দ্রপাশা", "ডহরশংকর", "পুখরিজনা", "সাউথপুর", "পশ্চিম বাদুরতলা", "মঠবাড়ী"], "a": 6355, "p": 22323, "rc": 18, "web": "mathbariup.jhalakathi.gov.bd", "note": "সরকারি তালিকায় ১৮টি গ্রাম; এখানে যাচাই করা ১২টি নাম দেওয়া হলো, বাকি নাম যোগ হচ্ছে।"}, "3-0": {"v": ["বানাই", "ভায়েলাবুনিয়া", "চেঁচরীরামপুর", "কালীশংকর", "মহিষকান্দি", "রামপুর"], "a": 8441, "p": 22048, "py": 2022, "rc": 8}, "3-1": {"v": ["তারাবুনিয়া", "দত্তের পশুরিবুনিয়া", "পাটিখালঘাটা", "নেয়ামতপুরা", "মরিচবুনিয়া", "জোরখালী"], "a": 4414, "p": 13067, "py": 2022}, "3-2": {"v": ["আমুয়া", "ছোনাউটা", "বাঁশবুনিয়া", "বিলছোনাউটা"], "a": 6194, "p": 24053, "rc": 6}, "3-3": {"v": ["উত্তর আউরা", "বড় কাঠালিয়া", "কাঠালিয়া", "দক্ষিণ আউরা", "পশ্চিম আউরা", "উত্তর আনইলবুনিয়া", "দক্ষিণ আনইলবুনিয়া", "জয়খালী", "লেবুবুনিয়া", "চিংড়াখালী", "আমরিবুনিয়া", "মশাবুনিয়া", "হেতালবুনিয়া"], "a": 4324, "p": 17136, "py": 2022}, "3-4": {"v": ["বলতলা", "শৌলজালিয়া", "তালগাছিয়া", "কচুয়া", "কৈখালী", "কানাইপুর", "লতাবুনিয়া", "রাঘুয়ার দাড়িচর", "রাঘুয়ার চর", "সৈয়দপুর কচুয়া", "শিবপুর"], "a": 8981, "p": 21161, "py": 2022}, "3-5": {"v": ["পশ্চিম ছিটকী", "উত্তর ছিটকী", "ছোট কৈখালী", "উত্তর চড়াইল", "পূর্ব ছিটকী", "জাংগালিয়া", "আওরাবুনিয়া", "তালগাছিয়া"], "a": 5032, "p": 15423, "py": 2022}};
+
+function fmtN(n){return bn(Number(n).toLocaleString('en-IN'))}
+function openUnion(i,j){var u=UPAZILA[i];if(!u||!u.unions[j])return;var x=u.unions[j];var inf=UNIONINFO[i+'-'+j]||{v:[]};
+ navPush('#/union/'+i+'/'+j);drawer(false);closeSearch();
+ $('uniontitle').textContent=bn(j+1)+'নং '+x[0]+' ইউনিয়ন';
+ var web=x[7]||inf.web||'';
+ var h='<div class="card" style="margin-top:12px;background:'+u.grad+';color:#fff"><div style="font-size:56px;line-height:1">🏘️</div>'
+  +'<h3 style="color:#fff;font-size:24px;margin:8px 0 2px">'+bn(j+1)+'নং '+esc(x[0])+' ইউনিয়ন</h3>'
+  +'<p style="color:#ecfdf5">'+esc(u.name)+' উপজেলা, ঝালকাঠি জেলা</p></div>';
+ h+='<div class="ustats"><div class="ustat"><div class="n">🏡 '+bn(inf.v.length)+'</div><small>গ্রাম (নামসহ)</small></div>'
+  +(inf.a?'<div class="ustat"><div class="n">'+fmtN(inf.a)+'</div><small>আয়তন (একর)</small></div>':'')
+  +(inf.p?'<div class="ustat"><div class="n">'+fmtN(inf.p)+'</div><small>জনসংখ্যা ('+bn(inf.py||2011)+')</small></div>':'')+'</div>';
+ h+='<div class="card"><h3>👥 দায়িত্বে যারা</h3>'
+  +personHTML('বর্তমান দায়িত্বে',x[1],'','প্রশাসকের নম্বর প্রকাশিত হয়নি')
+  +personHTML('সাবেক চেয়ারম্যান (২০২১–২০২৬)',x[2],x[3],'')
+  +personHTML('সচিব / প্রশাসনিক কর্মকর্তা',x[4],x[5],x[6])
+  +(web?'<div class="person"><small>ইউনিয়ন ওয়েবসাইট</small><br><a class="call ghost" href="https://'+web+'" target="_blank" rel="noopener">🌐 '+web+'</a></div>':'')
+  +'</div>';
+ h+='<div class="card"><h3>🏡 গ্রামসমূহ ('+bn(inf.v.length)+'টি)</h3>'
+  +(inf.rc&&inf.rc>inf.v.length?'<p style="color:#6b7280">সরকারি হিসাবে মোট '+bn(inf.rc)+'টি গ্রাম; যাচাই করা নাম '+bn(inf.v.length)+'টি দেওয়া হলো।</p>':'')
+  +(inf.note?'<p style="color:#6b7280">'+esc(inf.note)+'</p>':'')
+  +'<div class="villagegrid">'+inf.v.map(function(v,k){return '<span class="vchip">'+bn(k+1)+'. '+esc(v)+'</span>'}).join('')+'</div>'
+  +'<p style="color:#9ca3af;font-size:12px;margin-top:10px">সূত্র: ইউনিয়ন পরিষদ ওয়েবসাইট, বাংলাপিডিয়া, Barisalpedia (BBS)। নামের বানান এলাকাভেদে কিছুটা আলাদা হতে পারে।</p></div>';
+ h+='<div class="card"><h3>🏘️ '+esc(u.name)+'র অন্য ইউনিয়ন</h3><div class="uniongrid" style="padding:0">'
+  +u.unions.map(function(y,k){if(k===j)return '';var inf2=UNIONINFO[i+'-'+k]||{v:[]};
+    return '<button class="unioncard" onclick="openUnion('+i+','+k+')"><span class="uic">🏘️</span><b>'+bn(k+1)+'নং '+esc(y[0])+'</b><span class="vc">🏡 '+bn(inf2.v.length)+'টি গ্রাম</span></button>'}).join('')
+  +'</div></div>';
+ $('unionbody').innerHTML=h;show('uniondetail');window.scrollTo(0,0)}
 var POPDATA=[["ঝালকাঠি জেলা — মোট জনসংখ্যা (শুমারি ২০২২)", "৬,৬১,১৬০ জন · পুরুষ ৩,১৬,৬২৮ · নারী ৩,৪৪,৫০৩ · খানা ১,৬২,৪০১ · ঘনত্ব ৯৩৫/বর্গকিমি · সাক্ষরতা ৮৩.২১% · শহুরে ২৭.৮৫% · ইসলাম ৯০.৬৯%, হিন্দু ৯.২৮%। সূত্র: BBS জনশুমারি ২০২২।", ""], ["ঝালকাঠি সদর উপজেলা", "জনসংখ্যা ২,১৭,৯২৪ · পুরুষ ১,০৬,৪৭৫ · নারী ১,১১,৪৪০ · খানা ৫৩,৪৬৭ · সাক্ষরতা ৮৩.৬৮% · শহুরে ৩৫.৩৪% · ঝালকাঠি পৌরসভা ৬৮,১৯৪। ২০১১: ২,১৬,৩৪৮ (+০.৭৩%)।", ""], ["নলছিটি উপজেলা", "জনসংখ্যা ১,৮৬,৮৯২ · পুরুষ ৮৯,০২২ · নারী ৯৭,৮৬০ · খানা ৪৪,৫২৪ · সাক্ষরতা ৮৩.২৯% · শহুরে ১৮.৩৬% · নলছিটি পৌরসভা ৩১,৬৫৮। ২০১১: ১,৯৩,৫৫৬ (−৩.৪৪%)।", ""], ["রাজাপুর উপজেলা", "জনসংখ্যা ১,৪৪,৬৮১ · পুরুষ ৬৮,২৫৮ · নারী ৭৬,৪২১ · খানা ৩৫,৪৬১ · সাক্ষরতা ৮৩.৫৫% · শহুরে ২৪.৭৫%। ২০১১: ১,৪৮,৪৯৪ (−২.৫৭%)।", ""], ["কাঠালিয়া উপজেলা", "জনসংখ্যা ১,১১,৬৬৩ · পুরুষ ৫২,৮৭৩ · নারী ৫৮,৭৮২ · খানা ২৮,৯০৩ · সাক্ষরতা ৮১.৬৯% · শহুরে ৩৩.১১%। ২০১১: ১,২৪,২৭১ (−১০.১৫%)।", ""], ["২০১১ সালের সঙ্গে তুলনা", "জেলা ৬,৮২,৬৬৯ (২০১১) → ৬,৬১,১৬০ (২০২২), কমেছে ২১,৫০৯ জন (−৩.১৫%)। শুধু সদর উপজেলায় বেড়েছে। সাক্ষরতা ৬৬.৭% → ৮৩.২১%।", ""]];
 function renderPop(){$('poplist').innerHTML=POPDATA.map(function(r){return cardHTML(r)}).join('')}
 function openCat(id){drawer(false);closeSearch();
@@ -1027,7 +1074,7 @@ function closeSearch(){$('searchov').classList.remove('on')}
 function renderSearch(){var q=($('sq').value||'').trim(),out=[];
  if(!q){out.push('<p style="color:#6b7280;padding:8px 4px">জনপ্রিয়: ডাক্তার, থানা, রক্তদান, বাস, হাসপাতাল, ইউনিয়নের নাম…</p>')}
  CATS.forEach(function(c){if(!q||c[1].indexOf(q)>-1)out.push('<button class="sres" onclick="openCat(\''+c[0]+'\')"><span style="font-size:24px">'+c[2]+'</span><span><b>'+c[1]+'</b><small>'+(DESC[c[0]]||'')+'</small></span></button>')});
- if(q){UPAZILA.forEach(function(u,i){u.unions.forEach(function(x){if(x[0].indexOf(q)>-1)out.push('<button class="sres" onclick="closeSearch();openUpa('+i+')"><span style="font-size:24px">📁</span><span><b>'+x[0]+' ইউনিয়ন</b><small>'+u.name+' উপজেলা</small></span></button>')})});
+ if(q){UPAZILA.forEach(function(u,i){u.unions.forEach(function(x,j){if(x[0].indexOf(q)>-1)out.push('<button class="sres" onclick="closeSearch();openUnion('+i+','+j+')"><span style="font-size:24px">📁</span><span><b>'+x[0]+' ইউনিয়ন</b><small>'+u.name+' উপজেলা</small></span></button>')})});
  (DATA.doctor||[]).forEach(function(r){if((r[0]+r[1]).indexOf(q)>-1)out.push('<button class="sres" onclick="openCat(\'doctor\')"><span style="font-size:24px">🩺</span><span><b>'+esc(r[0])+'</b><small>'+esc(r[1].slice(0,70))+'…</small></span></button>')});
  Object.keys(DATA).forEach(function(k){if(k==='doctor')return;(DATA[k]||[]).forEach(function(r){if(r[0].indexOf(q)>-1){var c=CATS.filter(function(x){return x[0]===k})[0];out.push('<button class="sres" onclick="openCat(\''+k+'\')"><span style="font-size:24px">'+(c?c[2]:'•')+'</span><span><b>'+esc(r[0])+'</b><small>'+(c?c[1]:k)+'</small></span></button>')}})})}
  $('sresults').innerHTML=out.length?out.slice(0,60).join(''):'<p style="color:#777;text-align:center;padding:24px">কিছু পাওয়া যায়নি। অন্য শব্দে খুঁজুন।</p>'}
