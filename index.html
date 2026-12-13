@@ -619,6 +619,18 @@ section h2{margin-left:14px;margin-right:14px}
 .rv.in{opacity:1;transform:translateY(0) scale(1)}
 @media (prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}}
 @media(min-width:900px){.card,.doccard,.person,.edurow{margin-left:auto!important;margin-right:auto!important;max-width:980px}}
+/* BUS: many items -> small cards, 2 per row (left+right). All other info: 1 big card, stacked. */
+.busgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:2px 14px 8px;align-items:stretch}
+.busgrid>.card{margin:0!important;padding:16px 13px!important;border-radius:22px!important;max-width:none!important;height:100%;box-sizing:border-box;display:flex;flex-direction:column}
+.busgrid .cardhead{gap:9px;align-items:flex-start}
+.busgrid .bigic{width:42px;height:42px;border-radius:14px;font-size:22px}
+.busgrid .infocard h3,.busgrid h3{font-size:16.5px!important;line-height:1.35;word-break:break-word}
+.busgrid .inforows{margin-top:10px;gap:7px}
+.busgrid .inforow{padding:9px 10px;border-radius:13px;font-size:13.5px;line-height:1.55}
+.busgrid .bigcall{margin-top:auto;padding:11px 8px!important;border-radius:14px!important;font-size:14.5px!important;word-break:break-word}
+.busgrid .inforows{margin-bottom:12px}
+@media(min-width:900px){.busgrid{grid-template-columns:repeat(3,1fr);gap:16px;max-width:1100px;margin:0 auto;padding:2px 36px 10px}}
+.villagecard{margin:0 0 12px}
 </style><!-- Search Console: replace PASTE_GOOGLE_CODE with the code from Google Search Console > HTML tag method, then remove comment markers:
 <meta name="msvalidate.01" content="PASTE_BING_CODE">
 -->
@@ -955,7 +967,7 @@ function closeVideo(){$('vmodal').classList.remove('on');$('vframe').innerHTML='
 document.addEventListener('keydown',function(e){if(e.key==='Escape')closeVideo()});
 function openAtoZ(){drawer(false);closeSearch();show('atoz')}
 var _atozDone=false;
-function atozCards(cat,titles){var rows=(DATA[cat]||[]).filter(function(r){return !titles||titles.indexOf(r[0])>-1});var old=curCat;curCat=cat;var h=rows.map(function(r){return cardHTML(r)}).join('');curCat=old;return h}
+function atozCards(cat,titles){var rows=(DATA[cat]||[]).filter(function(r){return !titles||titles.indexOf(r[0])>-1});var old=curCat;curCat=cat;var h=rows.map(function(r){return cardHTML(r)}).join('');curCat=old;return cat==='bus'?'<div class="busgrid">'+h+'</div>':h}
 function atozSec(icon,title,sub,inner){return '<div class="atozsec"><h2>'+icon+' '+title+'</h2>'+(sub?'<p class="ssub">'+sub+'</p>':'')+inner+'</div>'}
 function atozLink(onclick,title,small){return '<button onclick="'+onclick+'"><b>'+title+'</b><small>'+small+'</small></button>'}
 function renderAtoZ(){if(_atozDone)return;_atozDone=true;var h='';
@@ -1010,6 +1022,7 @@ function upaSecHTML(id,icon,title,rows,compact){
  var body;
  if(!rows.length)body='<div class="card infocard"><p style="color:#6b7280">এই উপজেলার তথ্য শীঘ্রই যোগ হবে। জানা থাকলে নিচের “তথ্য যোগ করুন” বাটনে পাঠান।</p></div>';
  else if(compact)body=rows.map(function(r){var ph=(r[2]||'').replace(/[^0-9+]/g,'');return '<div class="edurow infocard"><div class="cardhead"><span class="bigic" style="background:#dbeafe">🎓</span><h3>'+esc(r[0])+'</h3></div>'+(r[1]?'<div class="inforows"><div class="inforow">'+esc(r[1])+'</div></div>':'')+(ph?'<a class="call bigcall" href="tel:'+ph+'">📞 কল করুন '+bn(r[2])+'</a>':'')+'</div>'}).join('');
+ else if(id==='bus'){var _oc=curCat;curCat='bus';body='<div class="busgrid">'+rows.map(function(r){return cardHTML(r)}).join('')+'</div>';curCat=_oc}
  else body=rows.map(function(r){return personHTML(r[0],r[1]||'',r[2]||'','')+(r[3]?'<br><a class="call" style="background:#1877f2" href="'+r[3]+'" target="_blank" rel="noopener">👥 Facebook গ্রুপ</a>':'')}).join('');
  return '<div class="upasec" id="upa-'+id+'"><div class="card sechead"><h3><span class="sic">'+icon+'</span>'+title+'<span class="cnt2">'+bn(rows.length)+'টি</span></h3></div>'+body+'</div>'}
 var UPA_CUR=0,UPA_SECS=[];
@@ -1308,14 +1321,15 @@ function renderList(){var q=($('dq').value||'').trim().toLowerCase();
  if(curCat==='diagnostic')head='<div class="card" style="background:#f5f3ff"><h3>🔬 ডায়াগনস্টিক সেন্টার ('+bn(rows.length)+'টি)</h3><p>শুধু নামসহ আসল ডায়াগনস্টিক সেন্টার রাখা হয়েছে। ফার্মেসি/হোমিও এখানে নেই। যাওয়ার আগে ফোনে সিরিয়াল নিশ্চিত করুন।</p></div>';
  var lastGroup='';
  function rowHTML(x){return cardHTML(x[0],x[1])}
- var CH=40,idx=0;
- box.innerHTML=head+rows.slice(0,CH).map(rowHTML).join('');
+ var CH=40,idx=0,isBus=(curCat==='bus');
+ box.innerHTML=head+(isBus?'<div class="busgrid" id="busgrid">':'')+rows.slice(0,CH).map(rowHTML).join('')+(isBus?'</div>':'');
  idx=CH;
  if(idx>=rows.length)return;
  var sent=document.createElement('div');sent.style.height='2px';box.appendChild(sent);
  _listIO=new IntersectionObserver(function(es){if(!es[0].isIntersecting)return;
    requestAnimationFrame(function(){var part=rows.slice(idx,idx+CH);idx+=CH;
-     sent.insertAdjacentHTML('beforebegin',part.map(rowHTML).join(''));
+     var html=part.map(rowHTML).join('');
+     if(isBus&&$('busgrid'))$('busgrid').insertAdjacentHTML('beforeend',html);else sent.insertAdjacentHTML('beforebegin',html);
      if(idx>=rows.length){if(_listIO)_listIO.disconnect();sent.remove()}})},{rootMargin:'600px 0px'});
  _listIO.observe(sent)}
 function presetPost(){openSubmit(curCat)}
@@ -1628,7 +1642,7 @@ function renderContributors(){
 }
 renderContributors();
 renderHome();renderSvc();renderUpa();if(location.hash&&location.hash.length>2)applyRoute();
-if(!/AmaderJhalokatiApp/.test(navigator.userAgent)&&'serviceWorker' in navigator){navigator.serviceWorker.register('sw.js?v=31',{updateViaCache:'none'}).catch(function(){})}
+if(!/AmaderJhalokatiApp/.test(navigator.userAgent)&&'serviceWorker' in navigator){navigator.serviceWorker.register('sw.js?v=34',{updateViaCache:'none'}).catch(function(){})}
 
 /* PRESS ANIMATION FIX v3: visible press + delayed navigation */
 (function(){
@@ -1835,7 +1849,7 @@ function aiSend(e){e.preventDefault();if(AI_WANT)aiMicStop();var v=$('aiq').valu
 /* FINAL scroll card in/out: every big card animates in from below,
    out upward, and back in when scrolling up. IO + transform only. */
 (function(){
- var SEL='.card,.doccard,.person,.edurow,.unioncard,.upacard,.svc,.place,.deptcard,.atozlinks button,.villagegrid button,details,.empty';
+ var SEL='.card,.doccard,.person,.edurow,.unioncard,.upacard,.svc,.place,.deptcard,.atozlinks button,.villagegrid button,.villagecard,details,.empty';
  var io=('IntersectionObserver' in window)?new IntersectionObserver(function(es){
    es.forEach(function(e){
      if(e.isIntersecting){e.target.classList.remove('rv-up');e.target.classList.add('in')}
@@ -1855,7 +1869,7 @@ function aiSend(e){e.preventDefault();if(AI_WANT)aiMicStop();var v=$('aiq').valu
      }
      if(nested)return;
      el.classList.add('rv');
-     el.style.transitionDelay=((n++%3)*70)+'ms';
+     el.style.transitionDelay=((el.parentElement&&el.parentElement.classList.contains('busgrid'))?((Array.prototype.indexOf.call(el.parentElement.children,el)%2)*110):((n%3)*70))+'ms';n++;
      if(io)io.observe(el);else el.classList.add('in');
    });
  }
