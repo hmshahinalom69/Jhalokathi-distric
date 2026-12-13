@@ -490,7 +490,7 @@ img{content-visibility:auto}
 
 
  <section class="govnotice" aria-label="সরকারি নোটিশ বোর্ড">
-  <div class="gn-head"><span class="gn-ic">🏛️</span><span><b>সরকারি নোটিশ বোর্ড</b><small>সরকারি · চাকরি · ব্যাংক · ভর্তি — শিরোনামে চাপ দিলে মূল ওয়েবসাইট খুলবে</small></span><span class="gn-live">● LIVE</span></div>
+  <div class="gn-head"><span class="gn-ic">🏛️</span><span><b>সরকারি নোটিশ বোর্ড</b><small>সরকারি · চাকরি · ব্যাংক · ভর্তি — প্রতিদিন auto-update হয়, শিরোনামে চাপ দিলে মূল ওয়েবসাইট খুলবে</small></span><span class="gn-live">● LIVE</span></div>
   <div class="gn-view" id="gnview"><div class="gn-track" id="gntrack"></div></div>
   <div class="gn-foot">
    <a href="https://jhalakathi.gov.bd/pages/notices" target="_blank" rel="noopener">জেলা প্রশাসন</a>
@@ -1106,11 +1106,21 @@ var FALLBACK_NOTICES=[
 ];
 var GN_SOURCES=[
  {tag:'জেলা',src:'জেলা প্রশাসন, ঝালকাঠি',url:'https://jhalakathi.gov.bd/pages/notices'},
+ {tag:'সদর',src:'ঝালকাঠি সদর উপজেলা',url:'https://sadar.jhalakathi.gov.bd/pages/notices'},
  {tag:'নলছিটি',src:'নলছিটি উপজেলা',url:'https://nalchity.jhalakathi.gov.bd/pages/notices'},
+ {tag:'রাজাপুর',src:'রাজাপুর উপজেলা',url:'https://rajapur.jhalakathi.gov.bd/pages/notices'},
  {tag:'কাঠালিয়া',src:'কাঠালিয়া উপজেলা',url:'https://kathalia.jhalakathi.gov.bd/pages/notices'},
  {tag:'শিক্ষা',cls:'edu',src:'উপজেলা শিক্ষা অফিস, নলছিটি',url:'https://deo.nalchity.jhalakathi.gov.bd/pages/notices'},
  {tag:'বিদ্যুৎ',src:'ঝালকাঠি পল্লী বিদ্যুৎ সমিতি',url:'https://pbs.jhalakathi.gov.bd/pages/notices'},
- {tag:'ডাকঘর',src:'ঝালকাঠি প্রধান ডাকঘর',url:'https://post.jhalakathi.gov.bd/pages/notices'}
+ {tag:'ডাকঘর',src:'ঝালকাঠি প্রধান ডাকঘর',url:'https://post.jhalakathi.gov.bd/pages/notices'},
+ {tag:'স্বাস্থ্য',src:'সিভিল সার্জন অফিস, ঝালকাঠি',url:'https://cs.jhalakathi.gov.bd/pages/notices'}
+];
+/* AUTO-UPDATE RSS sources — fetched live on every app open (no manual update needed):
+   govt college, women's college, Teletalk Alljobs + Bangladesh Bank job feed */
+var GN_RSS=[
+ {feed:'https://www.jgc.edu.bd/feed/',src:'ঝালকাঠি সরকারি কলেজ',n:5},
+ {feed:'https://jgwcollege.edu.bd/feed/',src:'ঝালকাঠি সরকারি মহিলা কলেজ',n:5},
+ {feed:'https://board.akibh.dev/feed.xml',src:'সরকারি চাকরি (Teletalk/বাংলাদেশ ব্যাংক)',n:8,job:true}
 ];
 var GN_ITEMS=FALLBACK_NOTICES.slice(),GN_POS=0,GN_TIMER=null,GN_PAUSED=false;
 function gnCat(n){return n.cat||(n.cls==='job'?'চাকরি':n.cls==='bank'?'ব্যাংক':n.cls==='adm'?'ভর্তি':n.cls==='edu'?'শিক্ষা':'সরকারি')}
@@ -1170,16 +1180,23 @@ function loadNotices(){
 }
 loadNotices();
 
- /* live RSS: Jhalokathi Govt College notices */
- fetch('https://api.rss2json.com/v1/api.json?rss_url='+encodeURIComponent('https://www.jgc.edu.bd/feed/'))
-  .then(function(r){return r.json()}).then(function(j){
-   if(!j||!j.items)return;
-   var seen={};GN_ITEMS.forEach(function(n){seen[n.title]=1});
-   var fresh=j.items.slice(0,5).filter(function(it){return !seen[it.title]}).map(function(it){
-     var adm=/ভর্তি|পরীক্ষা|আসন|রুটিন|ফলাফল/.test(it.title);
-     return {tag:'কলেজ',cls:adm?'adm':'edu',cat:adm?'ভর্তি':'শিক্ষা',title:it.title,src:'ঝালকাঠি সরকারি কলেজ',date:(it.pubDate||'').slice(0,10),url:it.link}});
-   if(fresh.length){GN_ITEMS=fresh.concat(GN_ITEMS);renderNotices()}
-  }).catch(function(){});
+ /* AUTO-UPDATE: live RSS from colleges + govt job/bank feed, every app open.
+    New notice on source site -> appears here automatically. Daily cron also
+    refreshes fallback list for gov sites that block browser fetch. */
+ GN_RSS.forEach(function(meta){
+  fetch('https://api.rss2json.com/v1/api.json?rss_url='+encodeURIComponent(meta.feed))
+   .then(function(r){return r.json()}).then(function(j){
+    if(!j||!j.items)return;
+    var seen={};GN_ITEMS.forEach(function(n){seen[n.title]=1});
+    var fresh=j.items.slice(0,meta.n).filter(function(it){return it.title&&!seen[it.title]}).map(function(it){
+      var t=it.title,bank=/ব্যাংক|bank/i.test(t),adm=/ভর্তি|পরীক্ষা|আসন|রুটিন|ফলাফল|admission/i.test(t);
+      if(meta.job)return {tag:bank?'ব্যাংক':'চাকরি',cls:bank?'bank':'job',cat:bank?'ব্যাংক':'চাকরি',title:t,src:meta.src,date:(it.pubDate||'').slice(0,10),url:it.link};
+      return {tag:'কলেজ',cls:adm?'adm':'edu',cat:adm?'ভর্তি':'শিক্ষা',title:t,src:meta.src,date:(it.pubDate||'').slice(0,10),url:it.link}});
+    if(fresh.length){GN_ITEMS=fresh.concat(GN_ITEMS).slice(0,60);renderNotices()}
+   }).catch(function(){});
+ });
+ /* refresh live notices every 30 min while app stays open */
+ setInterval(function(){loadNotices()},30*60*1000);
 
 
 /* CONTRIBUTORS_START — cron adds entries here: [name, topic, date] — never phone */
@@ -1193,7 +1210,7 @@ function renderContributors(){
 }
 renderContributors();
 renderHome();renderSvc();renderUpa();if(location.hash&&location.hash.length>2)applyRoute();
-if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js?v=13',{updateViaCache:'none'}).catch(function(){})}
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js?v=14',{updateViaCache:'none'}).catch(function(){})}
 
 /* PRESS ANIMATION FIX v3: visible press + delayed navigation */
 (function(){
