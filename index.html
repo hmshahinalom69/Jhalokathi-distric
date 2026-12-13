@@ -638,6 +638,49 @@ section h2{margin-left:14px;margin-right:14px}
 /* Bus cards like doctor বিভাগ cards: 2 per row, same gap/radius */
 .busgrid{gap:13px}
 .busgrid>.card{border-radius:24px!important;padding:18px 15px!important}
+
+/* ===== COMPACT TAP-EXPAND CARDS + SCROLL HINT (2026-12-13) =====
+   Small preview first (title + 2 lines + call). Tap card -> full info. */
+.compact-card{padding:13px 14px!important;margin-bottom:11px!important;border-radius:21px!important;cursor:pointer}
+.compact-card .cardhead{gap:10px}
+.compact-card h3{font-size:16.5px!important;line-height:1.35}
+.compact-card .bigic{width:40px;height:40px;border-radius:14px;font-size:22px}
+.compact-card .avaWrap,.compact-card .avaImg{width:46px!important;height:46px!important}
+.compact-card .avaInit{font-size:20px}
+.compact-card .pname{font-size:17px!important}
+.card-preview{margin-top:8px;font-size:13.5px;line-height:1.55;color:#52665e;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.compact-card.expanded .card-preview{display:none}
+.compact-card:not(.expanded) .expand-body{display:none!important}
+.compact-card.expanded .expand-body{animation:expandIn .38s cubic-bezier(.22,1,.36,1) both}
+@keyframes expandIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+.compact-card .inforows{margin-top:11px;gap:8px}
+.compact-card .inforow{padding:10px 12px;border-radius:14px;font-size:14.5px;line-height:1.6}
+.compact-card .bigcall{margin-top:10px;padding:10px 10px!important;border-radius:14px!important;font-size:14.5px!important}
+.expand-toggle{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;margin-top:10px;padding:8px 10px;border:1.5px dashed #6ee7b7;border-radius:13px;background:rgba(236,253,245,.9);color:#047857;font-family:inherit;font-size:13.5px;font-weight:800;cursor:pointer}
+.expand-toggle:active{transform:scale(.98)}
+.compact-card.expanded{border-color:#34d399!important;box-shadow:0 18px 38px rgba(6,95,70,.22),inset 7px 0 0 #059669!important}
+/* bus: compact 2-col, expanded card takes full width so full info is readable */
+.busgrid{align-items:start}
+.busgrid>.card{height:auto!important;padding:13px 12px!important}
+.busgrid>.card.expanded{grid-column:1/-1}
+.busgrid .card-preview{-webkit-line-clamp:2}
+/* doctor compact */
+.doccard.compact-card{padding:14px 14px 0!important}
+.doccard.compact-card .dochead{gap:11px}
+.doccard.compact-card .dochead h3{font-size:17px}
+.doccard.compact-card:not(.expanded) .docdeg{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.doccard.compact-card .serialbar{margin:11px -14px 0;padding:10px 14px 12px}
+.doccard.compact-card .serialbar .slab{margin-bottom:6px}
+.doccard.compact-card .serialbar a{padding:8px 13px;font-size:15px;border-radius:12px}
+.doccard.compact-card .expand-toggle{margin-bottom:12px}
+.doccard.compact-card.expanded .expand-toggle{margin-bottom:12px}
+/* scroll hint pill */
+#scrollhint{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);z-index:9990;display:none;align-items:center;gap:7px;padding:9px 16px;border:1px solid rgba(255,255,255,.55);border-radius:999px;background:linear-gradient(135deg,rgba(6,95,70,.94),rgba(13,148,136,.92));color:#fff;font-family:inherit;font-size:13.5px;font-weight:800;box-shadow:0 12px 28px rgba(6,78,59,.38);cursor:pointer;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+#scrollhint.on{display:flex;animation:hintBounce 1.6s ease-in-out infinite}
+#scrollhint .arr{font-size:16px;line-height:1}
+@keyframes hintBounce{0%,100%{transform:translateX(-50%) translateY(0)}50%{transform:translateX(-50%) translateY(7px)}}
+@media(min-width:900px){#scrollhint{bottom:34px}}
+@media(prefers-reduced-motion:reduce){#scrollhint.on{animation:none}.compact-card.expanded .expand-body{animation:none}}
 </style><!-- Search Console: replace PASTE_GOOGLE_CODE with the code from Google Search Console > HTML tag method, then remove comment markers:
 <meta name="msvalidate.01" content="PASTE_BING_CODE">
 -->
@@ -1885,6 +1928,73 @@ function aiSend(e){e.preventDefault();if(AI_WANT)aiMicStop();var v=$('aiq').valu
      .observe(document.body,{childList:true,subtree:true});
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
+})();
+</script>
+
+<script>
+/* COMPACT TAP-EXPAND CARDS + SCROLL HINT */
+(function(){
+ var SEL='.card.infocard,.doccard,.person.infocard,.edurow.infocard';
+ function enhance(el){
+  if(el.dataset.compact)return;
+  if(el.classList.contains('sechead')||el.classList.contains('upasec'))return;
+  /* nested inside another info card: outer card handles it */
+  var par=el.parentElement;
+  while(par&&par!==document.body){
+   if(par.classList&&(par.classList.contains('infocard')||par.classList.contains('doccard')))return;
+   par=par.parentElement;
+  }
+  var bodies=el.querySelectorAll(':scope > .inforows, :scope > .docchambers');
+  if(!bodies.length)return;
+  var bodyText='';
+  bodies.forEach(function(b){b.classList.add('expand-body');bodyText+=' '+b.textContent});
+  bodyText=bodyText.replace(/\s+/g,' ').trim();
+  if(bodyText.length<40)return; /* short info: no need to hide */
+  el.dataset.compact='1';el.classList.add('compact-card');
+  el.setAttribute('aria-expanded','false');
+  /* preview: first info row / chamber text, clamped to 2 lines by CSS */
+  var first=el.querySelector('.inforow')||el.querySelector('.chambercard .place');
+  var prev=document.createElement('div');prev.className='card-preview';
+  prev.textContent=(first?first.textContent:bodyText).replace(/\s+/g,' ').trim();
+  var head=el.querySelector(':scope > .cardhead, :scope > .dochead');
+  if(head&&head.nextSibling)el.insertBefore(prev,head.nextSibling);
+  else if(head)el.appendChild(prev);
+  else el.insertBefore(prev,el.firstChild);
+  var btn=document.createElement('button');btn.type='button';btn.className='expand-toggle';
+  btn.innerHTML='👆 সম্পূর্ণ তথ্য দেখুন <span>▼</span>';
+  var call=el.querySelector(':scope > .bigcall, :scope > .serialbar');
+  if(call)el.insertBefore(btn,call);else el.appendChild(btn);
+  function toggle(){
+   var open=el.classList.toggle('expanded');
+   el.setAttribute('aria-expanded',open?'true':'false');
+   btn.innerHTML=open?'▲ বন্ধ করুন':'👆 সম্পূর্ণ তথ্য দেখুন <span>▼</span>';
+   if(open)setTimeout(function(){el.scrollIntoView({behavior:'smooth',block:'nearest'})},60);
+  }
+  btn.addEventListener('click',function(e){e.stopPropagation();toggle()});
+  el.addEventListener('click',function(e){
+   if(e.target.closest('a,button,input,select,textarea,label'))return;
+   toggle();
+  });
+ }
+ var pending=false;
+ function scan(){
+  if(pending)return;pending=true;
+  requestAnimationFrame(function(){pending=false;document.querySelectorAll(SEL).forEach(enhance);hintCheck()});
+ }
+ /* scroll hint: shows when more content is below */
+ var hint=document.createElement('button');hint.id='scrollhint';hint.type='button';
+ hint.innerHTML='নিচে আরও আছে <span class="arr">⬇</span>';
+ document.body.appendChild(hint);
+ hint.addEventListener('click',function(){window.scrollBy({top:Math.round(innerHeight*.72),behavior:'smooth'})});
+ function hintCheck(){
+  var remain=document.documentElement.scrollHeight-(scrollY+innerHeight);
+  hint.classList.toggle('on',remain>420);
+ }
+ addEventListener('scroll',hintCheck,{passive:true});
+ addEventListener('resize',hintCheck);
+ scan();
+ new MutationObserver(scan).observe(document.body,{childList:true,subtree:true});
+ setInterval(hintCheck,1500);
 })();
 </script>
 </body></html>
