@@ -1,0 +1,36 @@
+# আমাদের ঝালকাঠি — Netlify config
+# Goal site name (set in Netlify dashboard, NOT here): amaderjhalokati
+#   -> https://amaderjhalokati.netlify.app
+# Static single-file app: no framework build. The build step only copies
+# the public app files into dist/ so research-*.md notes in the repo root
+# are not published on the website.
+# NOTE: if new public assets (images/icons) are added later, add them to
+# the cp list below.
+
+[build]
+  command = "mkdir -p dist && cp index.html manifest.json sw.js dist/"
+  publish = "dist"
+
+# Service worker must never be cached, so app updates reach phones fast.
+[[headers]]
+  for = "/sw.js"
+  [headers.values]
+    Cache-Control = "no-cache, no-store, must-revalidate"
+    Service-Worker-Allowed = "/"
+
+[[headers]]
+  for = "/index.html"
+  [headers.values]
+    Cache-Control = "no-cache"
+
+[[headers]]
+  for = "/manifest.json"
+  [headers.values]
+    Content-Type = "application/manifest+json"
+    Cache-Control = "no-cache"
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
