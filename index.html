@@ -352,7 +352,7 @@ img{content-visibility:auto}
 @media (hover:none){.svc:hover,.card:hover,.stat:hover{transform:none;box-shadow:0 4px 14px rgba(4,60,44,.08)}}
 
 /* AI ASSISTANT */
-#aifab{position:fixed;right:max(10px,calc(50% - 250px));left:auto;bottom:calc(92px + env(safe-area-inset-bottom));z-index:96;max-width:min(340px,calc(100vw - 20px));border:1px solid rgba(255,255,255,.7);border-radius:999px;padding:12px 15px;color:#fff;font-weight:800;font-size:14px;line-height:1.25;text-align:center;font-family:inherit;background:linear-gradient(135deg,#065f46,#0ea5a4 55%,#7c3aed);box-shadow:0 10px 26px rgba(6,95,70,.38);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#aifab{position:fixed;right:max(10px,calc(50% - 250px));left:auto;bottom:calc(92px + env(safe-area-inset-bottom));z-index:96;max-width:150px;border:1px solid rgba(255,255,255,.7);border-radius:18px;padding:7px 12px;color:#fff;font-weight:800;font-size:14px;line-height:1.25;text-align:center;font-family:inherit;background:linear-gradient(135deg,#065f46,#0ea5a4 55%,#7c3aed);box-shadow:0 10px 26px rgba(6,95,70,.38);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 #aifab{transition:opacity .2s,transform .2s} #aifab.ai-open-hide{display:none!important;opacity:0;pointer-events:none;transform:translateY(16px) scale(.92)} #aifab:active{transform:scale(.96);filter:brightness(1.15)}
 #aivoice{margin-left:auto;background:rgba(255,255,255,.22);color:#fff;border:1px solid rgba(255,255,255,.45);border-radius:999px;padding:8px 10px;font-family:inherit;font-weight:800;font-size:12px;cursor:pointer;white-space:nowrap}
 #aivoice.on{background:#facc15;color:#713f12}
@@ -800,7 +800,7 @@ details.svc .svcbody{background:#fff;color:#111827;border-radius:16px;padding:14
 </div>
 
 
-<button id="aifab" type="button" onclick="aiToggle()" aria-label="AI Agent Search and information update" aria-controls="aipanel" aria-expanded="false">🤖 AI Agent — Search &amp; তথ্য আপডেট</button>
+<button id="aifab" type="button" onclick="aiToggle()" aria-label="AI Agent Search and information update" aria-controls="aipanel" aria-expanded="false"><span style="display:block;font-size:13px;line-height:1.15">🤖 AI Agent</span><span style="display:block;font-size:11px;line-height:1.15;font-weight:700;opacity:.95">Search &amp; তথ্য আপডেট</span></button>
 <div id="aipanel" role="dialog" aria-label="AI Agent Search and information update" aria-hidden="true">
  <div class="aihead"><span style="font-size:28px">🤖</span><span><b>AI Agent</b><small>Search &amp; তথ্য আপডেট</small></span><button id="aivoice" type="button" onclick="aiVoiceToggle()" aria-pressed="false">🔇 ভয়েস উত্তর</button><button id="aiclose" type="button" onclick="aiToggle(false)" aria-label="বন্ধ করুন">✕</button></div>
  <div class="aimodes"><button type="button" onclick="aiMode('search')">🔍 Search / খুঁজে দিন<small>ডাক্তার, বাস, থানা…</small></button><button type="button" onclick="aiMode('add')">📝 তথ্য আপডেট<small>নতুন তথ্য জমা দিন</small></button></div>
