@@ -606,7 +606,7 @@ details.svc .svcbody{background:#fff;color:#111827;border-radius:16px;padding:14
 
  <section><h2>সব সেবা</h2><p class="ssub">আইকনে চাপ দিলেই ভিতরে সব তথ্য পাবেন।</p><div class="icongrid" id="homegrid"></div></section>
 
- <section><h2>উপজেলা → ইউনিয়ন → গ্রাম</h2><p class="ssub">উপজেলায় চাপ দিন, তারপর ইউনিয়ন কার্ড, তারপর গ্রামের কার্ড।</p><div class="upamini" id="homeupa"></div></section>
+ <section><h2>উপজেলা → ইউনিয়ন → গ্রাম</h2><p class="ssub">উপজেলা নির্বাচন করুন, তারপর ইউনিয়নসমূহ, তারপর গ্রামসমূহ।</p><div class="upamini" id="homeupa"></div></section>
 
 
 
@@ -671,13 +671,13 @@ details.svc .svcbody{background:#fff;color:#111827;border-radius:16px;padding:14
  <div class="pagehead">
   <span class="pill"><i></i>ঝালকাঠি জেলা</span><div class="pinbg" style="position:absolute;right:-26px;top:18px;width:170px;height:170px;border-radius:44px;background:rgba(255,255,255,.10);transform:rotate(8deg);display:flex;align-items:center;justify-content:center;font-size:92px">📍</div>
   <h1>উপজেলা → ইউনিয়ন → গ্রাম</h1>
-  <p class="sub">শুধু এলাকার তথ্য: উপজেলা কার্ডে চাপ দিন → ইউনিয়ন কার্ড → গ্রামের কার্ড। প্রশাসন, ব্যাংকসহ বাকি তথ্য “উপজেলা অনুযায়ী তথ্য” কার্ডে।</p>
+  <p class="sub">শুধু এলাকার তথ্য: উপজেলা → ইউনিয়নসমূহ → গ্রামসমূহ। প্রশাসন, ব্যাংকসহ বাকি তথ্য “উপজেলা অনুযায়ী তথ্য” অংশে।</p>
  </div>
  <div class="overlap">
   <div class="row"><span>🔍</span><input id="upaq" placeholder="উপজেলা, ইউনিয়ন বা স্থানের নাম" oninput="renderUpa()"></div>
   <div class="row"><span>⇅</span><select id="upasort" onchange="renderUpa()"><option value="name">নাম অনুযায়ী</option><option value="union">ইউনিয়ন সংখ্যা অনুযায়ী</option><option value="pop">জনসংখ্যা অনুযায়ী</option></select></div>
  </div>
- <section><h2>৪টি উপজেলা কার্ড</h2><p class="ssub" style="color:#047857;font-weight:600">৪ টি উপজেলা</p><div class="grid2" id="upalist"></div></section>
+ <section><h2>উপজেলাসমূহ (৪টি)</h2><p class="ssub" style="color:#047857;font-weight:600">৪ টি উপজেলা</p><div class="grid2" id="upalist"></div></section>
 </div>
 
 <!-- UPAZILA DETAIL -->
@@ -922,7 +922,7 @@ function renderSvc(){var q=($('svcq').value||'').trim();
  var list=CATS.filter(function(c){return !q||c[1].indexOf(q)>-1});
  $('svcgrid').innerHTML=list.length?list.map(svcCard).join(''):'<p style="grid-column:1/-1;text-align:center;color:#777;padding:20px">কিছু পাওয়া যায়নি।</p>'}
 function upaCard(u,i,mode){var cnt=bn(u.unions.length)+'টি ইউনিয়ন'+(u.poura?', '+bn(u.poura)+'টি পৌরসভা':'');
- var fn=mode==='info'?'openUpa':'openGeoUpa',go=mode==='info'?'তথ্যের বিভাগ দেখুন →':'ইউনিয়ন কার্ড দেখুন →';
+ var fn=mode==='info'?'openUpa':'openGeoUpa',go=mode==='info'?'তথ্যের বিভাগ দেখুন →':'ইউনিয়নসমূহ দেখুন →';
  return '<button class="upacard" onclick="'+fn+'('+UPAZILA.indexOf(u)+')"><div class="art" style="background:'+u.grad+'"><span class="num">'+bn(i+1)+'</span>'+u.art+'<span class="ov">'+cnt+'</span></div><div class="bd"><b>'+u.name+'</b><small>'+u.en+'</small><p>'+u.desc+'</p><span class="go">'+go+'</span></div></button>'}
 function renderUpa(){var q=($('upaq').value||'').trim(),sort=$('upasort').value;
  var list=UPAZILA.filter(function(u){return !q||u.name.indexOf(q)>-1||u.en.toLowerCase().indexOf(q.toLowerCase())>-1||u.unions.some(function(x){return x[0].indexOf(q)>-1})});
@@ -970,16 +970,16 @@ function upaSecs(i){var u=UPAZILA[i];return [
  ['electricity','💡','বিদ্যুৎ অফিস',upaRows('electricity',i),'#fef9c3'],
  ['courier','📦','কুরিয়ার সার্ভিস',upaRows('courier',i),'#ffedd5']]}
 function openGeoUpa(i){var u=UPAZILA[i];if(!u)return;navPush('#/geo/'+i);drawer(false);closeSearch();UPA_CUR=i;
- $('upatitle').textContent=u.name+' — ইউনিয়ন কার্ড';
+ $('upatitle').textContent=u.name+' — ইউনিয়নসমূহ';
  $('upainfo').innerHTML='<div class="card" style="margin-top:12px"><h3>'+u.art+' '+u.name+' উপজেলা <small style="color:#6b7280">'+u.en+'</small></h3><p>'+u.desc+'</p><p>👥 জনসংখ্যা (২০২২): <b>'+u.pop+'</b> • 📐 আয়তন: <b>'+u.area+'</b> • 🏘️ '+bn(u.unions.length)+'টি ইউনিয়ন'+(u.poura?', '+bn(u.poura)+'টি পৌরসভা':'')+'</p></div>'
-  +'<section style="padding-bottom:2px"><h2>🏘️ ইউনিয়ন কার্ড ('+bn(u.unions.length)+'টি)</h2><p class="ssub">ইউনিয়নে চাপ দিলে চেয়ারম্যান, সচিব আর সব গ্রামের কার্ড আসবে।</p></section>'
+  +'<section style="padding-bottom:2px"><h2>🏘️ ইউনিয়নসমূহ ('+bn(u.unions.length)+'টি)</h2><p class="ssub">ইউনিয়ন নির্বাচন করলে চেয়ারম্যান, সচিব ও গ্রামসমূহ দেখা যাবে।</p></section>'
   +'<div class="noticebar">ℹ️ পোনাবালিয়া ছাড়া ৩১টি ইউনিয়নে এখন সরকারি <b>প্রশাসক</b> দায়িত্বে আছেন।</div>'
   +'<div class="uniongrid">'+u.unions.map(function(w,j){var inf=UNIONINFO[i+'-'+j]||{};var vc=(inf.v?inf.v.length:0);
-    return '<button class="unioncard" onclick="openUnion('+i+','+j+')"><span class="uic">🏘️</span><b>'+bn(j+1)+'নং '+esc(w[0])+'</b><small>ইউনিয়ন পরিষদ</small><span class="vc">🏡 '+bn(vc)+'টি গ্রাম</span><small style="margin-top:8px">'+esc(w[1])+'</small><small>সচিব: '+esc(w[4])+'</small><small style="color:#047857;font-weight:700;margin-top:6px">গ্রামের কার্ড দেখুন →</small></button>'}).join('')+'</div>';
+    return '<button class="unioncard" onclick="openUnion('+i+','+j+')"><span class="uic">🏘️</span><b>'+bn(j+1)+'নং '+esc(w[0])+'</b><small>ইউনিয়ন পরিষদ</small><span class="vc">🏡 '+bn(vc)+'টি গ্রাম</span><small style="margin-top:8px">'+esc(w[1])+'</small><small>সচিব: '+esc(w[4])+'</small><small style="color:#047857;font-weight:700;margin-top:6px">গ্রামসমূহ দেখুন →</small></button>'}).join('')+'</div>';
  show('upadetail');window.scrollTo(0,0)}
 function openUpaInfoHub(){navPush('#/upainfo');drawer(false);closeSearch();
  $('upatitle').textContent='উপজেলা অনুযায়ী তথ্য';
- $('upainfo').innerHTML='<section style="padding-top:14px"><h2>🏛️ উপজেলা অনুযায়ী তথ্য</h2><p class="ssub">প্রশাসন, সরকারি অফিস, ব্যাংক, ডাক্তার, থানা, বাসসহ সব তথ্য — আগে উপজেলা বেছে নিন। ইউনিয়ন-গ্রামের তথ্য উপরের “উপজেলা → ইউনিয়ন → গ্রাম” কার্ডে।</p></section>'
+ $('upainfo').innerHTML='<section style="padding-top:14px"><h2>🏛️ উপজেলা অনুযায়ী তথ্য</h2><p class="ssub">প্রশাসন, সরকারি অফিস, ব্যাংক, ডাক্তার, থানা, বাসসহ সব তথ্য — আগে উপজেলা বেছে নিন। ইউনিয়ন ও গ্রামের তথ্য উপরের “উপজেলা → ইউনিয়ন → গ্রাম” অংশে।</p></section>'
   +'<div class="grid2" style="padding:0 14px 18px">'+UPAZILA.map(function(u,i){return upaCard(u,i,'info')}).join('')+'</div>';
  show('upadetail');window.scrollTo(0,0)}
 function openUpa(i,sec){var u=UPAZILA[i];if(!u)return;if(sec==='union'){openGeoUpa(i);return}navPush('#/upazila/'+i+(sec?'/'+sec:''));drawer(false);
@@ -989,7 +989,7 @@ function openUpa(i,sec){var u=UPAZILA[i];if(!u)return;if(sec==='union'){openGeoU
  show('upadetail');window.scrollTo(0,0)}
 function renderUpaCats(){var u=UPAZILA[UPA_CUR];
  $('upainfo').innerHTML='<div class="card" style="margin-top:12px"><h3>'+u.art+' '+u.name+' <small style="color:#6b7280">'+u.en+'</small></h3><p>'+u.desc+'</p><p>👥 জনসংখ্যা (২০২২): <b>'+u.pop+'</b> &nbsp;•&nbsp; 📐 আয়তন: <b>'+u.area+'</b><br>🏘️ '+bn(u.unions.length)+'টি ইউনিয়ন'+(u.poura?', '+bn(u.poura)+'টি পৌরসভা':'')+'</p></div>'
-  +'<section style="padding-bottom:2px"><h2>🏛️ '+u.name+'র তথ্যের বিভাগ</h2><p class="ssub">প্রশাসন, ব্যাংক, অফিসসহ যে বিভাগ দরকার, সেই কার্ডে চাপ দিন — শুধু সেই তথ্যই আসবে।</p></section>'
+  +'<section style="padding-bottom:2px"><h2>🏛️ '+u.name+'র তথ্যের বিভাগ</h2><p class="ssub">প্রশাসন, ব্যাংক, অফিসসহ যে বিভাগ দরকার, সেই বিভাগ নির্বাচন করুন — শুধু সেই তথ্যই আসবে।</p></section>'
   +'<div class="upacats">'
   +UPA_SECS.map(function(x,n){return '<button class="upacat" onclick="openUpaSec(\''+x[0]+'\')"><span class="serial">'+bn(n+1)+'</span><span class="uic2" style="background:'+x[4]+'">'+x[1]+'</span><b>'+x[2]+'</b><small>'+bn(x[3].length)+'টি তথ্য</small><span class="go">›</span></button>'}).join('')
   +'</div>'}
@@ -1026,7 +1026,7 @@ function openUnion(i,j){var u=UPAZILA[i];if(!u||!u.unions[j])return;var x=u.unio
  var h='<div class="card" style="margin-top:12px;background:'+u.grad+';color:#fff"><div style="font-size:56px;line-height:1">🏘️</div>'
   +'<h3 style="color:#fff;font-size:24px;margin:8px 0 2px">'+bn(j+1)+'নং '+esc(x[0])+' ইউনিয়ন</h3>'
   +'<p style="color:#ecfdf5">'+esc(u.name)+' উপজেলা, ঝালকাঠি জেলা</p></div>';
- h+='<div class="ustats"><div class="ustat"><div class="n">🏡 '+bn(inf.v.length)+'</div><small>গ্রাম কার্ড</small></div>'
+ h+='<div class="ustats"><div class="ustat"><div class="n">🏡 '+bn(inf.v.length)+'</div><small>গ্রামসমূহ</small></div>'
   +(inf.a?'<div class="ustat"><div class="n">'+fmtN(inf.a)+'</div><small>আয়তন (একর)</small></div>':'')
   +(inf.p?'<div class="ustat"><div class="n">'+fmtN(inf.p)+'</div><small>জনসংখ্যা ('+bn(inf.py||2011)+')</small></div>':'')+'</div>';
  /* top: only chairman/admin + secretary */
@@ -1054,13 +1054,13 @@ function openUnion(i,j){var u=UPAZILA[i];if(!u||!u.unions[j])return;var x=u.unio
  }
  h+='</div></details>';
  /* village cards, each village own card */
- h+='<section style="padding-bottom:4px"><h2>🏡 গ্রামের কার্ড ('+bn(inf.v.length)+'টি)</h2>'
-  +(inf.rc&&inf.rc>inf.v.length?'<p class="ssub">সরকারি হিসাবে মোট '+bn(inf.rc)+'টি গ্রাম; যাচাই করা নাম '+bn(inf.v.length)+'টির কার্ড দেওয়া হলো।</p>':'<p class="ssub">প্রতিটি গ্রামের আলাদা কার্ড।</p>')
+ h+='<section style="padding-bottom:4px"><h2>🏡 গ্রামসমূহ ('+bn(inf.v.length)+'টি)</h2>'
+  +(inf.rc&&inf.rc>inf.v.length?'<p class="ssub">সরকারি হিসাবে মোট '+bn(inf.rc)+'টি গ্রাম; যাচাই করা নাম '+bn(inf.v.length)+'টির নাম দেওয়া হলো।</p>':'<p class="ssub">সকল গ্রামের তালিকা।</p>')
   +(inf.note?'<p class="ssub">'+esc(inf.note)+'</p>':'')+'</section>'
   +'<div class="card"><div class="villagegrid">'
   +inf.v.map(function(v,k){return '<div class="villagecard"><span class="vic">🏡</span><b>'+bn(k+1)+'. '+esc(v)+'</b><small>'+esc(x[0])+' ইউনিয়ন · '+esc(u.name)+' উপজেলা</small></div>'}).join('')
   +'</div><p style="color:#9ca3af;font-size:12px;margin-top:10px">সূত্র: ইউনিয়ন পরিষদ ওয়েবসাইট, বাংলাপিডিয়া, Barisalpedia (BBS)।</p></div>';
- h+='<div class="card"><h3>🏘️ '+esc(u.name)+'র অন্য ইউনিয়ন কার্ড</h3><div class="uniongrid" style="padding:0">'
+ h+='<div class="card"><h3>🏘️ '+esc(u.name)+'র অন্যান্য ইউনিয়ন</h3><div class="uniongrid" style="padding:0">'
   +u.unions.map(function(y,k){if(k===j)return '';var inf2=UNIONINFO[i+'-'+k]||{v:[]};
     return '<button class="unioncard" onclick="openUnion('+i+','+k+')"><span class="uic">🏘️</span><b>'+bn(k+1)+'নং '+esc(y[0])+'</b><span class="vc">🏡 '+bn(inf2.v.length)+'টি গ্রাম</span></button>'}).join('')
   +'</div></div>';
