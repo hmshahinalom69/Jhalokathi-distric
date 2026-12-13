@@ -631,6 +631,13 @@ section h2{margin-left:14px;margin-right:14px}
 .busgrid .inforows{margin-bottom:12px}
 @media(min-width:900px){.busgrid{grid-template-columns:repeat(3,1fr);gap:16px;max-width:1100px;margin:0 auto;padding:2px 36px 10px}}
 .villagecard{margin:0 0 12px}
+/* Medicine বিভাগ: same size as every other বিভাগ card, 2-column (not big/full-width) */
+.deptgrid{grid-template-columns:1fr 1fr!important}
+.deptcard.first{grid-column:auto!important;min-height:158px!important}
+@media(min-width:900px){.deptgrid{grid-template-columns:repeat(4,1fr)!important}.deptcard.first{grid-column:auto!important}}
+/* Bus cards like doctor বিভাগ cards: 2 per row, same gap/radius */
+.busgrid{gap:13px}
+.busgrid>.card{border-radius:24px!important;padding:18px 15px!important}
 </style><!-- Search Console: replace PASTE_GOOGLE_CODE with the code from Google Search Console > HTML tag method, then remove comment markers:
 <meta name="msvalidate.01" content="PASTE_BING_CODE">
 -->
@@ -1642,7 +1649,7 @@ function renderContributors(){
 }
 renderContributors();
 renderHome();renderSvc();renderUpa();if(location.hash&&location.hash.length>2)applyRoute();
-if(!/AmaderJhalokatiApp/.test(navigator.userAgent)&&'serviceWorker' in navigator){navigator.serviceWorker.register('sw.js?v=34',{updateViaCache:'none'}).catch(function(){})}
+if(!/AmaderJhalokatiApp/.test(navigator.userAgent)&&'serviceWorker' in navigator){navigator.serviceWorker.register('sw.js?v=35',{updateViaCache:'none'}).catch(function(){})}
 
 /* PRESS ANIMATION FIX v3: visible press + delayed navigation */
 (function(){
