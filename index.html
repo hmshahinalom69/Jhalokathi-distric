@@ -153,6 +153,31 @@ form input:focus,form select:focus,form textarea:focus{border-color:#059669}
 .btn.whatsapp{background:#16a34a}.btn.email{background:#fff;color:#047857;border:2px solid #059669}
 #s-msg{display:none;margin-top:12px;border-radius:13px;padding:11px 13px;line-height:1.55;font-weight:600}
 #s-msg.err{display:block;background:#fee2e2;color:#991b1b}#s-msg.ok{display:block;background:#dcfce7;color:#166534}
+
+/* Compact icon home */
+.hero.compact{padding:18px 18px 20px}
+.hero.compact h1{font-size:38px;margin-top:8px}
+.hero.compact .pinbg{width:110px;height:110px;font-size:58px;top:10px}
+.busstrip{margin:14px 16px 0;background:linear-gradient(135deg,#064e3b,#047857);border-radius:20px;padding:14px;color:#fff;box-shadow:0 10px 24px rgba(6,78,59,.25)}
+.busstrip .bh{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.busstrip .bh b{font-size:20px}
+.busstrip .bh button{background:#fff;color:#065f46;border:0;border-radius:999px;padding:6px 13px;font-weight:700;font-size:14px}
+.busrow{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.busrow a{background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.28);border-radius:14px;padding:10px 12px;color:#fff}
+.busrow a:active{background:rgba(255,255,255,.25)}
+.busrow small{display:block;color:#bbf7d0;font-size:13.5px;font-weight:600}
+.busrow b{font-size:17.5px;letter-spacing:.2px}
+.icongrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.icat{background:#fff;border:1px solid #e7edea;border-radius:18px;padding:13px 4px 11px;text-align:center;box-shadow:0 3px 10px rgba(6,78,59,.05);display:flex;flex-direction:column;align-items:center;gap:7px}
+.icat:active{transform:scale(.96);background:#f0fdf4}
+.icat .ic{width:52px;height:52px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:27px}
+.icat b{font-size:13.5px;color:#12261f;line-height:1.3;font-weight:600}
+.icat small{font-size:11px;color:#9ca3af;line-height:1}
+.upamini{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.upamini button{border:0;border-radius:18px;padding:14px 4px;color:#fff;font-weight:700;font-size:15px;line-height:1.35;box-shadow:0 5px 14px rgba(6,78,59,.18)}
+.upamini button:active{transform:scale(.96)}
+.upamini span{display:block;font-size:26px;margin-bottom:5px}
+.minifoot{margin:26px 16px 0;text-align:center;color:#6b7280;font-size:13.5px;line-height:1.7}
 </style></head><body>
 <div id="app">
 <header>
@@ -168,24 +193,26 @@ form input:focus,form select:focus,form textarea:focus{border-color:#059669}
 
 <!-- HOME -->
 <div class="view on" id="v-home">
- <div class="hero">
+ <div class="hero compact">
   <span class="pill"><i></i>ঝালকাঠি জেলা</span>
   <div class="pinbg">📍</div>
-  <p class="kicker">নদী, সবুজ ও ইতিহাসের জেলা</p>
   <h1>আমাদের ঝালকাঠি</h1>
-  <p class="sub">ঝালকাঠির সকল জরুরি সেবা, তথ্য, খবর ও দর্শনীয় স্থান এক প্ল্যাটফর্মে।</p>
-  <div class="searchbox"><span>🔍</span><input id="hq" placeholder="ডাক্তার, থানা, ইউনিয়ন বা সেবা খুঁজুন" onkeydown="if(event.key==='Enter')openSearch(this.value)"><button onclick="openSearch(document.getElementById('hq').value)">খুঁজুন</button></div>
-  <div class="chips">জনপ্রিয় অনুসন্ধান:
-   <button onclick="openCat('doctor')">ডাক্তার</button><button onclick="openCat('police')">থানা</button><button onclick="openCat('blood')">রক্তদান</button><button onclick="openCat('bus')">বাস</button><button onclick="openCat('hospital')">হাসপাতাল</button>
-  </div>
-  <div class="stats">
-   <div class="stat"><b>৪</b><small>উপজেলা · ৩২ ইউনিয়ন</small></div>
-   <div class="stat"><b>৬.৬১ লক্ষ</b><small>জনসংখ্যা (২০২২)</small></div>
-   <div class="stat"><b>৩৬৭</b><small>শিক্ষা প্রতিষ্ঠান</small></div>
-   <div class="stat"><b>৪</b><small>সরকারি হাসপাতাল ও স্বাস্থ্য কমপ্লেক্স</small></div>
+  <div class="searchbox"><span>🔍</span><input id="hq" placeholder="ডাক্তার, থানা, বাস, ইউনিয়ন খুঁজুন" onkeydown="if(event.key==='Enter')openSearch(this.value)"><button onclick="openSearch(document.getElementById('hq').value)">খুঁজুন</button></div>
+  <div class="chips">জনপ্রিয়:
+   <button onclick="openCat('bus')">🚌 বাস কাউন্টার</button><button onclick="openCat('doctor')">ডাক্তার</button><button onclick="openCat('police')">থানা</button><button onclick="openCat('blood')">রক্তদান</button><button onclick="openCat('hospital')">হাসপাতাল</button>
   </div>
  </div>
  <div class="ticker"><b>নোটিশ</b><div class="mq"><p>জরুরি প্রয়োজনে কল করুন ৯৯৯ • স্বাস্থ্য বাতায়ন ১৬২৬৩ • ঝালকাঠি সদর হাসপাতাল ০১৭০১-২৪৮১৯১ • ভিমরুলি ভাসমান পেয়ারা বাজার মৌসুমে প্রতিদিন সকাল ৭টা–দুপুর ১২টা • সরকারি তথ্য ও সেবা ৩৩৩</p></div></div>
+
+ <div class="busstrip">
+  <div class="bh"><b>🚌 বাস কাউন্টার</b><button onclick="openCat('bus')">সব কাউন্টার →</button></div>
+  <div class="busrow">
+   <a href="tel:01908899781"><small>শ্যামলী পরিবহন</small><b>📞 ০১৯০৮-৮৯৯৭৮১</b></a>
+   <a href="tel:01748889840"><small>লাবিবা ক্লাসিক</small><b>📞 ০১৭৪৮-৮৮৯৮৪০</b></a>
+   <a href="tel:01712073084"><small>সাকুরা পরিবহন</small><b>📞 ০১৭১২-০৭৩০৮৪</b></a>
+   <a href="tel:01712154115"><small>হানিফ এন্টারপ্রাইজ</small><b>📞 ০১৭১২-১৫৪১১৫</b></a>
+  </div>
+ </div>
 
  <button class="submit-highlight" onclick="openSubmit()" aria-label="তথ্য যোগ করুন">
   <small>সবার জন্য উন্মুক্ত</small>
@@ -194,41 +221,15 @@ form input:focus,form select:focus,form textarea:focus{border-color:#059669}
   <span class="go">এখনই তথ্য পাঠান →</span>
  </button>
 
- <section><h2>জরুরি ও প্রয়োজনীয় সেবা</h2><p class="ssub">ঝালকাঠির জরুরি ও প্রয়োজনীয় সেবাগুলো এক ক্লিকে।</p><div class="grid2" id="homegrid"></div></section>
+ <section><h2>সব সেবা</h2><p class="ssub">আইকনে চাপ দিলেই ভিতরে সব তথ্য পাবেন।</p><div class="icongrid" id="homegrid"></div></section>
 
- <section><h2>উপজেলাসমূহ</h2><p class="ssub">ঝালকাঠির প্রতিটি উপজেলার পরিচিতি, ইউনিয়ন পরিষদ ও গুরুত্বপূর্ণ তথ্য।</p><div class="grid2" id="homeupa"></div></section>
+ <section><h2>উপজেলা</h2><p class="ssub">উপজেলায় চাপ দিলে সব ইউনিয়নের নম্বর পাবেন।</p><div class="upamini" id="homeupa"></div></section>
 
- <section><h2>দর্শনীয় স্থান</h2><p class="ssub">ঝালকাঠির ঐতিহাসিক, প্রাকৃতিক ও জনপ্রিয় দর্শনীয় স্থানগুলো ঘুরে দেখুন।</p><div class="grid2" id="homeplaces"></div>
- <button class="btn" onclick="openCat('places')">সব দর্শনীয় স্থান দেখুন →</button></section>
-
- <section><h2>খবর ও নোটিশ</h2><p class="ssub">ঝালকাঠির সর্বশেষ গুরুত্বপূর্ণ খবর, উন্নয়ন ও জনজীবনের আপডেট।</p><div id="homenews"></div></section>
-
- <section><h2>স্বাস্থ্য ও শিক্ষা</h2><p class="ssub">ঝালকাঠির সরকারি-বেসরকারি হাসপাতাল, বিশেষজ্ঞ ডাক্তার, স্কুল, কলেজ, মাদ্রাসা ও টিউশন সেবার নির্ভরযোগ্য নির্দেশিকা।</p><div class="grid2" id="homehe"></div></section>
-
- <section><h2>চাকরির বিজ্ঞপ্তি</h2><p class="ssub">ঝালকাঠি অঞ্চলের বিভিন্ন প্রতিষ্ঠানে প্রকাশিত নিয়োগ বিজ্ঞপ্তি।</p><div id="homejobs"></div>
- <div class="card" style="margin:0"><h3>সরকারি চাকরির বিজ্ঞপ্তি</h3><p>সব সরকারি নিয়োগ বিজ্ঞপ্তি দেখুন সরকারি ওয়েবসাইটে — যাচাই ছাড়া কোনো চাকরির খবর এখানে দেওয়া হয় না।</p>
- <a class="call ghost" href="https://jhalakathi.gov.bd" target="_blank" rel="noopener">🌐 জেলা প্রশাসন, ঝালকাঠি</a>
- <a class="call ghost" href="https://bangladesh.gov.bd" target="_blank" rel="noopener">🌐 বাংলাদেশ সরকারি পোর্টাল</a></div></section>
-
- <div class="cta"><small>নাগরিক অংশগ্রহণ ও সহযোগিতা</small><h2>আপনার তথ্যেই সমৃদ্ধ হবে আমাদের ঝালকাঠি</h2>
- <p>আপনার এলাকার হাসপাতাল, রক্তদাতা, শিক্ষাপ্রতিষ্ঠান, স্থানীয় ব্যবসা বা দর্শনীয় স্থানের তথ্য যুক্ত করুন। কোনো তথ্যে ভুল থাকলে আমাদের জানান — আপনার একটি সঠিক তথ্য শত মানুষের উপকারে আসবে।</p>
- <button class="btn white" onclick="openSubmit()">📝 তথ্য যোগ করুন</button></div>
-
- <footer>
-  <div class="flogo"><span class="g">আমাদের</span> <span class="r">ঝালকাঠি</span></div>
-  <p>আমাদের ঝালকাঠি জেলার ৪টি উপজেলা ও ৩২টি ইউনিয়নের স্থানীয় সেবা, সরকারি দপ্তর, চিকিৎসাকেন্দ্র ও প্রয়োজনীয় তথ্য এক ঠিকানায় পৌঁছে দেওয়ার একটি উন্মুক্ত নাগরিক প্ল্যাটফর্ম।</p>
-  <h4>যোগাযোগ</h4>
-  <p>📍 ঝালকাঠি সদর, ঝালকাঠি, বাংলাদেশ<br>🌐 <a href="https://jhalakathi.gov.bd" target="_blank" rel="noopener">জেলা প্রশাসন, ঝালকাঠি</a></p>
+ <div class="minifoot">
   <button class="btn" onclick="shareApp()">📤 অ্যাপটি শেয়ার করুন</button>
-  <h4>জাতীয় জরুরি হটলাইন</h4>
-  <div class="hot">
-   <a href="tel:999"><b>৯৯৯</b><small>জাতীয় জরুরি সেবা</small></a>
-   <a href="tel:16263"><b>১৬২৬৩</b><small>স্বাস্থ্য বাতায়ন</small></a>
-   <a href="tel:333"><b>৩৩৩</b><small>জাতীয় তথ্য সেবা</small></a>
-   <a href="tel:109"><b>১০৯</b><small>নারী ও শিশু সহায়তা</small></a>
-  </div>
-  <p class="note">তথ্য সরকারি ও প্রকাশ্য সূত্র থেকে সংগৃহীত; যাচাই: ১৩ ডিসেম্বর ২০২৬। নম্বর পরিবর্তন হতে পারে — জরুরি প্রয়োজনে কল করার আগে যাচাই করুন।</p>
- </footer>
+  <p style="margin-top:12px">জরুরি: <a href="tel:999"><b>৯৯৯</b></a> · স্বাস্থ্য বাতায়ন <a href="tel:16263"><b>১৬২৬৩</b></a> · তথ্য সেবা <a href="tel:333"><b>৩৩৩</b></a></p>
+  <p>তথ্য সরকারি ও প্রকাশ্য সূত্র থেকে সংগৃহীত; যাচাই: ১৩ ডিসেম্বর ২০২৬।</p>
+ </div>
 </div>
 
 <!-- UPAZILA LIST -->
@@ -542,15 +543,15 @@ function renderSearch(){var q=($('sq').value||'').trim(),out=[];
  Object.keys(DATA).forEach(function(k){if(k==='doctor')return;(DATA[k]||[]).forEach(function(r){if(r[0].indexOf(q)>-1){var c=CATS.filter(function(x){return x[0]===k})[0];out.push('<button class="sres" onclick="openCat(\''+k+'\')"><span style="font-size:24px">'+(c?c[2]:'•')+'</span><span><b>'+esc(r[0])+'</b><small>'+(c?c[1]:k)+'</small></span></button>')}})})}
  $('sresults').innerHTML=out.length?out.slice(0,60).join(''):'<p style="color:#777;text-align:center;padding:24px">কিছু পাওয়া যায়নি। অন্য শব্দে খুঁজুন।</p>'}
 function renderHome(){
- $('homegrid').innerHTML=CATS.map(svcCard).join('');
- $('homeupa').innerHTML=UPAZILA.map(function(u,i){return upaCard(u,i)}).join('');
- var pem=['🍐🛶','🏛️','🌉','🏰'];
- $('homeplaces').innerHTML=(DATA.places||[]).slice(0,4).map(function(r,i){return '<div class="place"><div class="em">'+pem[i]+'</div><b>'+esc(r[0])+'</b><p>'+esc(r[1])+'</p></div>'}).join('');
- $('homenews').innerHTML=(DATA.today||[]).map(function(r){return cardHTML(r,'খবর')}).join('').replace(/class="card"/g,'class="card" style="margin-left:0;margin-right:0"');
- var he=[['hospital','স্বাস্থ্যসেবা','হাসপাতাল ও ক্লিনিক'],['doctor','চিকিৎসক ডিরেক্টরি','বিশেষজ্ঞ ডাক্তার'],['education','প্রাথমিক ও মাধ্যমিক','স্কুল ও বিদ্যালয়'],['education','উচ্চশিক্ষা','কলেজ ও বিশ্ববিদ্যালয়'],['education','আলিয়া ও কওমি','মাদ্রাসা শিক্ষা'],['teacher','টিউটর ও একাডেমিক','টিউশন ও কোচিং সেবা']];
- $('homehe').innerHTML=he.map(function(h){var c=CATS.filter(function(x){return x[0]===h[0]})[0];
-  return '<button class="svc" onclick="openCat(\''+h[0]+'\')"><span class="ic" style="background:'+c[3]+'">'+c[2]+'</span><small style="color:#047857;font-weight:600">'+h[1]+'</small><b>'+h[2]+'</b><p>'+DESC[h[0]]+'</p><span class="go">তালিকা দেখুন →</span></button>'}).join('');
- $('homejobs').innerHTML=(DATA.job||[]).map(function(r){return cardHTML(r,'নিয়োগ')}).join('').replace(/class="card"/g,'class="card" style="margin-left:0;margin-right:0"');
+ var first=['bus','emergency','doctor','hospital','blood','police','boat','fire'];
+ var ordered=first.map(function(id){return CATS.filter(function(c){return c[0]===id})[0]}).filter(Boolean)
+  .concat(CATS.filter(function(c){return first.indexOf(c[0])<0}));
+ $('homegrid').innerHTML='<button class="icat" onclick="show(\'upazila\')"><span class="ic" style="background:#dcfce7">🗺️</span><b>উপজেলা ও ইউনিয়ন</b><small>৩২টি ইউনিয়ন</small></button>'
+  +ordered.map(function(c){var n=c[0]==='ledger'?0:catCount(c[0]);
+   return '<button class="icat" onclick="openCat(\''+c[0]+'\')"><span class="ic" style="background:'+c[3]+'">'+c[2]+'</span><b>'+c[1]+'</b>'+(n?'<small>'+bn(n)+'টি তথ্য</small>':'<small>যোগ করুন</small>')+'</button>'}).join('');
+ var grads=['linear-gradient(140deg,#065f46,#059669)','linear-gradient(140deg,#0369a1,#0ea5e9)','linear-gradient(140deg,#b45309,#f59e0b)','linear-gradient(140deg,#9d174d,#ec4899)'];
+ $('homeupa').innerHTML=UPAZILA.map(function(u,i){
+  return '<button style="background:'+grads[i%4]+'" onclick="openUpa('+i+')"><span>'+u.art.split(' ')[0]+'</span>'+u.name+'</button>'}).join('');
 }
 UPAZILA.forEach(function(u,i){u.popn=100-i});
 $('p-cat').innerHTML=CATS.filter(function(c){return c[0]!=='ledger'}).map(function(c){return '<option value="'+c[0]+'">'+c[2]+' '+c[1]+'</option>'}).join('');
