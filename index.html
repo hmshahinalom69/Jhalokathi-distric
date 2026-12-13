@@ -395,7 +395,7 @@ img{content-visibility:auto}
 .duo button:active{transform:scale(.97)}
 .duo b{display:block;font-size:18px;line-height:1.35}
 .duo small{display:block;margin-top:4px;font-size:13px;opacity:.92;line-height:1.45}
-.duo .dv{background:linear-gradient(135deg,#991b1b,#dc2626 55%,#f97316)}
+.duo .du{background:linear-gradient(135deg,#1e3a8a,#2563eb 55%,#0891b2)}
 .duo .da{background:linear-gradient(135deg,#064e3b,#047857 55%,#0d9488)}
 #vmodal{position:fixed;inset:0;z-index:200;display:none;align-items:center;justify-content:center;background:rgba(2,20,14,.82);padding:16px}
 #vmodal.on{display:flex}
@@ -572,7 +572,7 @@ img{content-visibility:auto}
 
 
  <div class="duo">
-   <button class="dv" onclick="openVideo()"><b>🎬 ঝালকাঠি ভিডিও</b><small>আমাদের ঝালকাঠি ডকুমেন্টারি দেখুন</small></button>
+   <button class="du" onclick="show('upazila')"><b>🗺️ উপজেলা ও ইউনিয়ন</b><small>৪ উপজেলা · ৩২ ইউনিয়ন — গ্রামসহ সব তথ্য</small></button>
    <button class="da" onclick="openAtoZ()"><b>📚 ঝালকাঠি A to Z</b><small>ইতিহাস, নদী, মানুষ — সব তথ্য এক পেজে</small></button>
   </div>
   <button class="submit-highlight" onclick="openSubmit()" aria-label="তথ্য যোগ করুন">
@@ -814,7 +814,6 @@ img{content-visibility:auto}
  <h3>মেনু</h3>
  <button class="di" onclick="drawer(false);show('home')">🏠 হোম</button>
  <button class="di" onclick="drawer(false);show('upazila')">📍 উপজেলা ও ইউনিয়ন</button>
- <button class="di" onclick="drawer(false);openVideo()">🎬 ঝালকাঠি ডকুমেন্টারি ভিডিও</button>
  <button class="di" onclick="drawer(false);openAtoZ()">📚 ঝালকাঠি A to Z তথ্য</button>
  <button class="di" onclick="drawer(false);show('services')">⊞ সব সেবা</button>
  <button class="di" onclick="drawer(false);show('emergency')">🚨 জরুরি নম্বর</button>
@@ -1340,8 +1339,7 @@ function renderHome(){
  var first=['boat','bus','emergency','doctor','hospital','blood','police','fire'];
  var ordered=first.map(function(id){return CATS.filter(function(c){return c[0]===id})[0]}).filter(Boolean)
   .concat(CATS.filter(function(c){return first.indexOf(c[0])<0}));
- $('homegrid').innerHTML='<button class="icat" onclick="show(\'upazila\')"><span class="ic" style="background:#dcfce7">🗺️</span><b>উপজেলা ও ইউনিয়ন</b><small>৩২টি ইউনিয়ন</small></button>'
-  +ordered.map(function(c){var n=c[0]==='ledger'?0:catCount(c[0]);
+ $('homegrid').innerHTML=ordered.map(function(c){var n=c[0]==='ledger'?0:catCount(c[0]);
    return '<button class="icat" onclick="openCat(\''+c[0]+'\')"><span class="ic" style="background:'+c[3]+'">'+c[2]+'</span><b>'+c[1]+'</b>'+(n?'<small>'+bn(n)+'টি তথ্য</small>':'<small>যোগ করুন</small>')+'</button>'}).join('');
  var grads=['linear-gradient(140deg,#065f46,#059669)','linear-gradient(140deg,#0369a1,#0ea5e9)','linear-gradient(140deg,#b45309,#f59e0b)','linear-gradient(140deg,#9d174d,#ec4899)'];
  $('homeupa').innerHTML=UPAZILA.map(function(u,i){
