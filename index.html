@@ -233,6 +233,8 @@ form input:focus,form select:focus,form textarea:focus{border-color:#059669}
 
  <section><h2>উপজেলা</h2><p class="ssub">উপজেলায় চাপ দিলে সব ইউনিয়নের নম্বর পাবেন।</p><div class="upamini" id="homeupa"></div></section>
 
+ <section><h2>🙏 তথ্য দিয়েছেন যারা</h2><p class="ssub">আপনাদের দেওয়া তথ্যেই অ্যাপটি বড় হচ্ছে। ধন্যবাদ সবাইকে!</p><div id="contributors"></div></section>
+
  <div class="minifoot">
   <button class="btn" onclick="shareApp()">📤 অ্যাপটি শেয়ার করুন</button>
   <p style="margin-top:12px">জরুরি: <a href="tel:999"><b>৯৯৯</b></a> · স্বাস্থ্য বাতায়ন <a href="tel:16263"><b>১৬২৬৩</b></a> · তথ্য সেবা <a href="tel:333"><b>৩৩৩</b></a></p>
@@ -346,9 +348,9 @@ form input:focus,form select:focus,form textarea:focus{border-color:#059669}
   <h2>আপনার তথ্য সবাইকে জানান</h2>
   <p>যেকোনো বিষয়ের নাম, ফোন নম্বর, ঠিকানা ও বিস্তারিত লিখে পাঠান। যাচাই করে তথ্যটি অ্যাপে যোগ করা হবে।</p>
  </div>
- <div class="submit-note">ℹ️ ফর্মটি পূরণ করে <b>WhatsApp-এ পাঠান</b> বা <b>Email করুন</b>। WhatsApp খুললে শেষে <b>Send</b> বাটনে চাপ দিতে হবে। <span class="req">*</span> চিহ্নিত ঘরগুলো অবশ্যই পূরণ করুন।</div>
+ <div class="submit-note">ℹ️ ফর্মটি পূরণ করে <b>তথ্য জমা দিন</b> বাটনে চাপ দিন — তথ্য সরাসরি আমাদের কাছে পৌঁছাবে, যাচাই করে অ্যাপে যোগ করা হবে। চাইলে <b>WhatsApp</b>-এও পাঠাতে পারবেন। <span class="req">*</span> চিহ্নিত ঘরগুলো অবশ্যই পূরণ করুন।</div>
  <div class="card">
-  <form id="submitform" novalidate onsubmit="sendSubmission(event,'whatsapp')">
+  <form id="submitform" novalidate onsubmit="sendSubmission(event,'form')">
    <div class="fld"><label for="s-cat">বিভাগ / টপিক <span class="req">*</span></label><select id="s-cat" required><option value="">বিভাগ বেছে নিন</option></select></div>
    <div class="fld"><label for="s-title">তথ্যের নাম / শিরোনাম <span class="req">*</span></label><input id="s-title" required maxlength="160" placeholder="যেমন: ডা. মোঃ রহিম উদ্দিন / রহিম স্টোর"></div>
    <div class="fld"><label for="s-phone">তথ্যের ফোন নম্বর</label><input id="s-phone" inputmode="tel" autocomplete="tel" maxlength="24" placeholder="যেমন: 017XXXXXXXX"></div>
@@ -359,8 +361,8 @@ form input:focus,form select:focus,form textarea:focus{border-color:#059669}
    <div class="fld"><label for="s-myphone">আপনার ফোন নম্বর <span class="req">*</span></label><input id="s-myphone" required inputmode="tel" autocomplete="tel" maxlength="24" placeholder="যেমন: 017XXXXXXXX"></div>
    <div id="s-msg" role="alert" aria-live="polite"></div>
    <div class="submit-actions">
-    <button class="btn whatsapp" type="submit" style="margin-top:2px">💬 WhatsApp-এ তথ্য পাঠান</button>
-    <button class="btn email" type="button" onclick="sendSubmission(event,'email')" style="margin-top:2px">✉️ Email-এ তথ্য পাঠান</button>
+    <button class="btn email" id="s-submitbtn" type="submit" style="margin-top:2px">📨 তথ্য জমা দিন</button>
+    <button class="btn whatsapp" type="button" onclick="sendSubmission(event,'whatsapp')" style="margin-top:2px">💬 WhatsApp-এ তথ্য পাঠান</button>
    </div>
   </form>
  </div>
@@ -571,26 +573,57 @@ function sendSubmission(e,channel){
  if(e)e.preventDefault();
  var d=submissionData();
  if(!validateSubmission(d))return false;
- var lines=[
-  '📝 আমাদের ঝালকাঠি — নতুন তথ্য যোগের আবেদন','',
-  'বিভাগ / টপিক: '+d.category,
-  'তথ্যের নাম / শিরোনাম: '+d.title,
-  'ফোন নম্বর: '+(d.phone||'—'),
-  'ঠিকানা: '+(d.address||'—'),
-  'বিস্তারিত: '+(d.details||'—'),'',
-  'তথ্য পাঠিয়েছেন: '+d.name,
-  'পাঠানো ব্যক্তির ফোন: '+d.myphone
- ];
- var text=lines.join('\n'),url;
- if(channel==='email'){
-  url='mailto:hmshahinalom69@gmail.com?subject='+encodeURIComponent('আমাদের ঝালকাঠি — নতুন তথ্য: '+d.title)+'&body='+encodeURIComponent(text);
- }else{
-  url='https://wa.me/8801742059681?text='+encodeURIComponent(text);
+ var msg=$('s-msg');
+ if(channel==='whatsapp'){
+  var lines=[
+   '📝 আমাদের ঝালকাঠি — নতুন তথ্য','',
+   'বিভাগ / টপিক: '+d.category,
+   'তথ্যের নাম / শিরোনাম: '+d.title,
+   'ফোন নম্বর: '+(d.phone||'—'),
+   'ঠিকানা: '+(d.address||'—'),
+   'বিস্তারিত: '+(d.details||'—'),'',
+   'তথ্য পাঠিয়েছেন: '+d.name,
+   'পাঠানো ব্যক্তির ফোন: '+d.myphone
+  ];
+  msg.className='ok';
+  msg.textContent='✅ WhatsApp খুলছে। সেখানে Send চাপলেই তথ্য পাঠানো হবে।';
+  var win=window.open('https://wa.me/8801742059681?text='+encodeURIComponent(lines.join('\n')),'_blank');
+  if(!win)window.location.href='https://wa.me/8801742059681?text='+encodeURIComponent(lines.join('\n'));
+  return false;
  }
- var msg=$('s-msg');msg.className='ok';
- msg.textContent=channel==='email'?'✅ Email অ্যাপ খুলছে। সেখানে Send চাপলেই তথ্য পাঠানো হবে।':'✅ WhatsApp খুলছে। সেখানে Send চাপলেই তথ্য পাঠানো হবে।';
- var win=window.open(url,'_blank');
- if(!win)window.location.href=url;
+ var btn=$('s-submitbtn');
+ btn.disabled=true;btn.textContent='⏳ তথ্য পাঠানো হচ্ছে…';
+ msg.className='';msg.textContent='';
+ fetch('https://formsubmit.co/ajax/hmshahinalom69@gmail.com',{
+  method:'POST',
+  headers:{'Content-Type':'application/json','Accept':'application/json'},
+  body:JSON.stringify({
+   '_subject':'আমাদের ঝালকাঠি — নতুন তথ্য',
+   '_template':'table',
+   '_captcha':'false',
+   'বিভাগ':d.category,
+   'তথ্যের নাম':d.title,
+   'ফোন':d.phone||'—',
+   'ঠিকানা':d.address||'—',
+   'বিস্তারিত':d.details||'—',
+   'পাঠানো ব্যক্তির নাম':d.name,
+   'পাঠানো ব্যক্তির ফোন':d.myphone
+  })
+ }).then(function(r){return r.json()}).then(function(res){
+  btn.disabled=false;btn.textContent='📨 তথ্য জমা দিন';
+  if(res&&(res.success===true||res.success==='true')){
+   msg.className='ok';
+   msg.textContent='✅ ধন্যবাদ! আপনার তথ্য পৌঁছেছে। যাচাই করে শীঘ্রই অ্যাপে যোগ করা হবে।';
+   $('submitform').reset();
+  }else{
+   msg.className='err';
+   msg.textContent='⚠️ তথ্য পাঠানো যায়নি। নিচের WhatsApp বাটনে পাঠান।';
+  }
+ }).catch(function(){
+  btn.disabled=false;btn.textContent='📨 তথ্য জমা দিন';
+  msg.className='err';
+  msg.textContent='⚠️ ইন্টারনেট সমস্যায় তথ্য পাঠানো যায়নি। নিচের WhatsApp বাটনে পাঠান।';
+ });
  return false;
 }
 function savePost(e){e.preventDefault();var posts=store('jkt-posts')||[];
@@ -673,6 +706,16 @@ function loadNews(){renderNews(FALLBACK_NEWS);
     if(got.length)renderNews(got.slice(0,10).concat(FALLBACK_NEWS.slice(0,3)))}
   }).catch(function(){})})}
 loadNews();
-renderHome();renderSvc();renderUpa();if(location.hash&&location.hash.length>2)applyRoute();
+/* CONTRIBUTORS_START — cron adds entries here: [name, topic, date] — never phone */
+var CONTRIBUTORS=[];
+/* CONTRIBUTORS_END */
+function renderContributors(){
+ var el=$('contributors');if(!el)return;
+ if(!CONTRIBUTORS.length){el.innerHTML='<div class="card"><p style="color:#6b7280">এখনো কেউ তথ্য দেননি। প্রথম তথ্যটি আপনিই দিন — উপরের “তথ্য যোগ করুন” বাটনে চাপ দিন।</p></div>';return}
+ el.innerHTML=CONTRIBUTORS.map(function(c){
+  return '<div class="card" style="display:flex;gap:12px;align-items:center"><div style="font-size:30px">🙏</div><div><b>'+esc(c[0])+'</b><p style="color:#374151">'+esc(c[1])+'</p><small style="color:#6b7280">'+esc(c[2])+'</small></div></div>';
+ }).join('');
+}
+renderContributors();renderHome();renderSvc();renderUpa();if(location.hash&&location.hash.length>2)applyRoute();
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(){})}
 </script></body></html>
