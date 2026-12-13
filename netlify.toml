@@ -8,7 +8,7 @@
 # the cp list below.
 
 [build]
-  command = "mkdir -p dist && cp index.html manifest.json sw.js robots.txt sitemap.xml seo-keywords.txt google8556b0d05dcdea8c.html a63300925fc9a918ea7c735527082f61.txt dist/"
+  command = "mkdir -p dist && cp index.html manifest.json sw.js robots.txt sitemap.xml seo-keywords.txt google8556b0d05dcdea8c.html a63300925fc9a918ea7c735527082f61.txt dist/ && for f in icon-192 icon-512 icon-maskable-512 apple-touch-icon; do base64 -d $f.b64 > dist/$f.png; done #"
   publish = "dist"
 
 # Service worker must never be cached, so app updates reach phones fast.

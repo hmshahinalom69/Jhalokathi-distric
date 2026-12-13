@@ -1,1 +1,38 @@
-{"background_color": "#eef6f3", "display": "standalone", "icons": [], "name": "আমাদের ঝালকাঠি", "short_name": "আমাদের ঝালকাঠি", "start_url": ".", "theme_color": "#0b7a5c"}
+{
+ "name": "আমাদের ঝালকাঠি (JKT)",
+ "short_name": "আমাদের ঝালকাঠি",
+ "description": "ঝালকাঠি Jhalokati জেলার সব সেবা এক ঠিকানায় — ডাক্তার, হাসপাতাল, বাস, থানা, ইউনিয়ন, নোটিশ",
+ "lang": "bn",
+ "dir": "ltr",
+ "start_url": ".",
+ "scope": ".",
+ "display": "standalone",
+ "orientation": "portrait",
+ "background_color": "#064e3b",
+ "theme_color": "#064e3b",
+ "categories": [
+  "utilities",
+  "education",
+  "health"
+ ],
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icon-maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}
