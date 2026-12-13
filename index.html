@@ -5,7 +5,7 @@
 <meta name="description" content="ঝালকাঠি জেলার সকল জরুরি সেবা, তথ্য, খবর ও দর্শনীয় স্থান এক প্ল্যাটফর্মে — ডাক্তার, হাসপাতাল, থানা, উপজেলা, ইউনিয়ন পরিষদ, বাস, লঞ্চ ও জরুরি নম্বর।">
 <meta name="theme-color" content="#064e3b"><link rel="manifest" href="manifest.json">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Da+2:wght@500;600;700;800&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 body{font-family:'Hind Siliguri','Noto Sans Bengali',system-ui,sans-serif;background:#e8efec;color:#111827}
@@ -189,6 +189,44 @@ form input:focus,form select:focus,form textarea:focus{border-color:#059669}
 .upasec h3 .cnt2{margin-left:auto;background:#ecfdf5;color:#047857;border-radius:999px;padding:3px 11px;font-size:13px;font-weight:700}
 .edurow{border-top:1px solid #f3f4f6;padding:8px 0;font-size:15px;color:#1f2937}.edurow small{display:block;color:#6b7280;font-size:13px}
 .upatop{margin:0 16px 12px}.upatop .icongrid{margin:0}
+
+/* ===== PREMIUM POLISH ===== */
+h1,h2,.logo .lt,.stat b,.submit-highlight b{font-family:'Baloo Da 2','Hind Siliguri',sans-serif}
+body{background:linear-gradient(160deg,#d7ece2,#e8efec 40%,#fdeeda)}
+.hero{background:radial-gradient(rgba(255,255,255,.16) 1.2px,transparent 1.3px) 0 0/22px 22px,linear-gradient(150deg,#04382a,#065f46 45%,#059669 80%,#0d9488)}
+.hero h1{text-shadow:0 3px 14px rgba(0,0,0,.35);letter-spacing:.2px}
+.stat{backdrop-filter:blur(3px);transition:transform .18s,background .18s,box-shadow .18s}
+.stat:hover,.stat:active{background:rgba(255,255,255,.20);transform:translateY(-2px) scale(1.02);box-shadow:0 10px 22px rgba(0,0,0,.25)}
+.stat .see{transition:transform .15s,background .15s,color .15s}
+.stat .see:hover,.stat .see:active{background:#f59e0b;color:#fff;transform:scale(1.06)}
+.chips button{transition:all .15s}
+.chips button:hover,.chips button:active{background:#f59e0b;border-color:#f59e0b;color:#fff;transform:scale(1.05)}
+.searchbox button{transition:all .15s}
+.searchbox button:hover,.searchbox button:active{background:#dc2626;transform:scale(1.04)}
+section h2{position:relative;padding-left:14px}
+section h2:before{content:"";position:absolute;left:0;top:6px;bottom:6px;width:5px;border-radius:99px;background:linear-gradient(#059669,#f59e0b,#dc2626)}
+.svc,.card,.icongrid button,.upamini button{transition:transform .18s,box-shadow .18s,background .18s,border-color .18s}
+.svc:hover,.card:hover{transform:translateY(-3px);box-shadow:0 14px 28px rgba(6,78,59,.16);border-color:#a7f3d0}
+.svc:active,.icongrid button:active,.upamini button:active{transform:scale(.95);background:linear-gradient(135deg,#ecfdf5,#fef3c7)}
+.btn{transition:transform .15s,box-shadow .15s,filter .15s}
+.btn:hover{filter:brightness(1.08);box-shadow:0 10px 22px rgba(6,95,70,.35)}
+.btn:active{transform:scale(.96)}
+#bnav button{transition:all .18s}
+#bnav button:active{transform:scale(.92);color:#dc2626}
+.ticker{box-shadow:0 6px 18px rgba(21,101,192,.14);border-radius:14px}
+.ticker b{background:linear-gradient(135deg,#1565c0,#7c3aed)}
+.submit-highlight{animation:glowpulse 3.2s ease-in-out infinite}
+@keyframes glowpulse{0%,100%{box-shadow:0 14px 30px rgba(220,38,38,.28)}50%{box-shadow:0 16px 38px rgba(249,115,22,.48)}}
+.reveal{opacity:0;transform:translateY(18px);transition:opacity .55s ease,transform .55s ease}
+.reveal.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}.submit-highlight{animation:none}}
+/* Rolling contributors strip */
+.contrib-strip{margin:12px 16px 2px;display:flex;border-radius:14px;overflow:hidden;background:linear-gradient(135deg,#fff7ed,#ecfdf5);border:1px solid #fed7aa;box-shadow:0 6px 18px rgba(249,115,22,.16)}
+.contrib-strip>b{background:linear-gradient(135deg,#ea580c,#dc2626);color:#fff;padding:10px 14px;font-size:15px;white-space:nowrap;display:flex;align-items:center}
+.contrib-strip .mq{overflow:hidden;flex:1;display:flex;align-items:center}
+.contrib-strip .track{white-space:nowrap;font-weight:600;font-size:15px;color:#7c2d12;padding-left:12px;animation:contribroll 38s linear infinite}
+.contrib-strip:hover .track,.contrib-strip:active .track{animation-play-state:paused}
+@keyframes contribroll{to{transform:translateX(-50%)}}
 </style></head><body>
 <div id="app">
 <header>
@@ -228,12 +266,12 @@ form input:focus,form select:focus,form textarea:focus{border-color:#059669}
   <span>আপনার এলাকার ডাক্তার, দোকান, সেবা, ঠিকানা বা যেকোনো দরকারি তথ্য সবাইকে জানান।</span>
   <span class="go">এখনই তথ্য পাঠান →</span>
  </button>
+ <div class="contrib-strip" aria-label="তথ্য দিয়েছেন যারা"><b>🙏 তথ্য দিয়েছেন যারা</b><div class="mq"><div class="track" id="contributors"></div></div></div>
 
  <section><h2>সব সেবা</h2><p class="ssub">আইকনে চাপ দিলেই ভিতরে সব তথ্য পাবেন।</p><div class="icongrid" id="homegrid"></div></section>
 
  <section><h2>উপজেলা</h2><p class="ssub">উপজেলায় চাপ দিলে সব ইউনিয়নের নম্বর পাবেন।</p><div class="upamini" id="homeupa"></div></section>
 
- <section><h2>🙏 তথ্য দিয়েছেন যারা</h2><p class="ssub">আপনাদের দেওয়া তথ্যেই অ্যাপটি বড় হচ্ছে। ধন্যবাদ সবাইকে!</p><div id="contributors"></div></section>
 
  <div class="minifoot">
   <button class="btn" onclick="shareApp()">📤 অ্যাপটি শেয়ার করুন</button>
@@ -359,6 +397,7 @@ form input:focus,form select:focus,form textarea:focus{border-color:#059669}
    <hr style="border:0;border-top:1px solid #e5e7eb;margin:18px 0">
    <div class="fld"><label for="s-name">আপনার নাম <span class="req">*</span></label><input id="s-name" required maxlength="100" autocomplete="name" placeholder="তথ্য পাঠানো ব্যক্তির নাম"></div>
    <div class="fld"><label for="s-myphone">আপনার ফোন নম্বর <span class="req">*</span></label><input id="s-myphone" required inputmode="tel" autocomplete="tel" maxlength="24" placeholder="যেমন: 017XXXXXXXX"></div>
+   <div class="fld"><label for="s-email">আপনার ইমেইল (ঐচ্ছিক)</label><input id="s-email" type="email" autocomplete="email" maxlength="120" placeholder="example@gmail.com"></div>
    <div id="s-msg" role="alert" aria-live="polite"></div>
    <div class="submit-actions">
     <button class="btn email" id="s-submitbtn" type="submit" style="margin-top:2px">📨 তথ্য জমা দিন</button>
@@ -555,7 +594,8 @@ function submissionData(){
   address:$('s-address').value.trim(),
   details:$('s-details').value.trim(),
   name:$('s-name').value.trim(),
-  myphone:$('s-myphone').value.trim()
+  myphone:$('s-myphone').value.trim(),
+  email:$('s-email')?$('s-email').value.trim():''
  };
 }
 function validateSubmission(d){
@@ -583,7 +623,8 @@ function sendSubmission(e,channel){
    'ঠিকানা: '+(d.address||'—'),
    'বিস্তারিত: '+(d.details||'—'),'',
    'তথ্য পাঠিয়েছেন: '+d.name,
-   'পাঠানো ব্যক্তির ফোন: '+d.myphone
+   'পাঠানো ব্যক্তির ফোন: '+d.myphone,
+   'পাঠানো ব্যক্তির ইমেইল: '+(d.email||'—')
   ];
   msg.className='ok';
   msg.textContent='✅ WhatsApp খুলছে। সেখানে Send চাপলেই তথ্য পাঠানো হবে।';
@@ -607,7 +648,8 @@ function sendSubmission(e,channel){
    'ঠিকানা':d.address||'—',
    'বিস্তারিত':d.details||'—',
    'পাঠানো ব্যক্তির নাম':d.name,
-   'পাঠানো ব্যক্তির ফোন':d.myphone
+   'পাঠানো ব্যক্তির ফোন':d.myphone,
+   'পাঠানো ব্যক্তির ইমেইল':d.email||'—'
   })
  }).then(function(r){return r.json()}).then(function(res){
   btn.disabled=false;btn.textContent='📨 তথ্য জমা দিন';
@@ -711,11 +753,13 @@ var CONTRIBUTORS=[];
 /* CONTRIBUTORS_END */
 function renderContributors(){
  var el=$('contributors');if(!el)return;
- if(!CONTRIBUTORS.length){el.innerHTML='<div class="card"><p style="color:#6b7280">এখনো কেউ তথ্য দেননি। প্রথম তথ্যটি আপনিই দিন — উপরের “তথ্য যোগ করুন” বাটনে চাপ দিন।</p></div>';return}
- el.innerHTML=CONTRIBUTORS.map(function(c){
-  return '<div class="card" style="display:flex;gap:12px;align-items:center"><div style="font-size:30px">🙏</div><div><b>'+esc(c[0])+'</b><p style="color:#374151">'+esc(c[1])+'</p><small style="color:#6b7280">'+esc(c[2])+'</small></div></div>';
- }).join('');
+ if(!CONTRIBUTORS.length){el.textContent='🌿 এখনো কেউ তথ্য দেননি — প্রথম তথ্যটি আপনিই দিন, আপনার নাম এখানে ঘুরবে! 🙏 তথ্য যোগ করুন বাটনে চাপ দিন।';el.style.animation='none';return}
+ var items=CONTRIBUTORS.map(function(c){return '🙏 '+c[0]+' — '+c[1]+' ('+c[2]+')'}).join('　✦　');
+ el.textContent=items+'　✦　'+items+'　✦　';
 }
-renderContributors();renderHome();renderSvc();renderUpa();if(location.hash&&location.hash.length>2)applyRoute();
+renderContributors();
+(function(){try{var io=new IntersectionObserver(function(es){es.forEach(function(en){if(en.isIntersecting){en.target.classList.add('in');io.unobserve(en.target)}})},{threshold:.08});
+document.querySelectorAll('#v-home section,#v-home .submit-highlight,#v-home .contrib-strip,#v-home .ticker').forEach(function(el){el.classList.add('reveal');io.observe(el)});}catch(e){}})();
+renderHome();renderSvc();renderUpa();if(location.hash&&location.hash.length>2)applyRoute();
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(){})}
 </script></body></html>
