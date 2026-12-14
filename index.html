@@ -68,7 +68,7 @@ header{position:sticky;top:0;z-index:60;background:#fff;display:flex;align-items
 .ticker{margin:14px 16px 0;display:flex;border:1px solid #e5e7eb;border-radius:12px;overflow:hidden;background:#fff}
 .ticker b{background:#1565c0;color:#fff;padding:9px 16px;font-size:16px;white-space:nowrap}
 .ticker .mq{overflow:hidden;flex:1;display:flex;align-items:center}
-.ticker .mq p{white-space:nowrap;color:#d81b1b;font-weight:600;font-size:15px;padding-left:100%;animation:mq 95s linear infinite}
+.ticker .mq p{white-space:normal;color:#d81b1b;font-weight:600;font-size:15px;padding:8px 12px;line-height:1.35;transition:opacity .35s,transform .35s}.ticker .mq p.out{opacity:0;transform:translateY(8px)}
 .ticker .mq a{color:#d81b1b;text-decoration:none}
 @keyframes mq{to{transform:translateX(-100%)}}
 section{padding:26px 16px 4px}
@@ -1558,20 +1558,27 @@ $('emglist').innerHTML=(DATA.emergency||[]).map(function(r){return cardHTML(r,''
 $('noticelist').innerHTML=(DATA.today||[]).map(function(r){return cardHTML(r,'খবর')}).join('')
  +'<div class="card"><h3>📢 জরুরি নোটিশ</h3><p>জরুরি প্রয়োজনে ৯৯৯, স্বাস্থ্য বাতায়ন ১৬২৬৩, সরকারি তথ্য সেবা ৩৩৩ — যেকোনো সময় কল করা যায়।</p><a class="call red" href="tel:999">📞 ৯৯৯ কল করুন</a></div>';
 var FALLBACK_NEWS=[{"date": "১৩ ডিসেম্বর", "source": "ইত্তেফাক", "title": "ঝালকাঠিতে থানার কক্ষে এসআইয়ের টাকা লেনদেনের ভিডিও ভাইরাল", "url": "https://www.ittefaq.com.bd/826043/"}, {"date": "১৩ ডিসেম্বর", "source": "বাংলা ট্রিবিউন", "title": "থানার ভেতরে এসআইয়ের অর্থ লেনদেনের ভিডিও ভাইরাল, যাচাই করছে পুলিশ", "url": "https://www.banglatribune.com/country/barishal/987092/"}, {"date": "১৩ ডিসেম্বর", "source": "South BD News 24", "title": "ঘন কুয়াশার চাদরে ঢাকা ঝালকাঠি, ব্যাহত স্বাভাবিক জনজীবন", "url": "https://www.southbdnews24.com/printpaper/?post_id=17649"}, {"date": "১২ ডিসেম্বর", "source": "bdnews24", "title": "ঝালকাঠিতে সাংবাদিকের ওপর হামলা, জড়িতদের গ্রেপ্তার ও বিচার দাবি", "url": "https://bangla.bdnews24.com/samagrabangladesh/87joduakwu"}, {"date": "১২ ডিসেম্বর", "source": "কাঠালিয়া প্রতিদিন", "title": "ঝালকাঠিতে সাংবাদিকের ওপর হামলার প্রতিবাদে মানববন্ধন", "url": "https://kathaliaprotidin.com/category/%e0%a6%9d%e0%a6%be%e0%a6%b2%e0%a6%95%e0%a6%be%e0%a6%a0%e0%a6%bf/"}, {"date": "৯ ডিসেম্বর", "source": "কাঠালিয়া প্রতিদিন", "title": "ঝালকাঠি-১ আসনের সাবেক সংসদ সদস্য ব্যারিস্টার শাহজাহান ওমরকে ফের গ্রেফতার", "url": "https://kathaliaprotidin.com/"}, {"date": "৮ ডিসেম্বর", "source": "প্রথম আলো", "title": "ঝালকাঠিতে আদালত ভবনের ফটকে বিষপানের চেষ্টা, নারী গ্রেপ্তার", "url": "https://www.prothomalo.com/bangladesh/district/quj02s0yfp"}];
-function renderNews(items){var el=$('newsticker');if(!el)return;
- el.innerHTML=items.map(function(n){return '<a href="'+n.url+'" target="_blank" rel="noopener">📰 '+esc(n.title)+' <small>('+esc(n.source)+(n.date?', '+esc(n.date):'')+')</small></a>'}).join(' &nbsp;•&nbsp; ')}
-function loadNews(){renderNews(FALLBACK_NEWS);
+var NEWS_ITEMS=[],NEWS_I=0,NEWS_TIMER=null;
+function renderNews(items){var el=$('newsticker');if(!el||!items.length)return;
+ NEWS_ITEMS=items;if(NEWS_I>=items.length)NEWS_I=0;
+ var show=function(){var n=NEWS_ITEMS[NEWS_I];el.classList.add('out');
+  setTimeout(function(){el.innerHTML='<a href="'+n.url+'" target="_blank" rel="noopener">📰 '+esc(n.title)+' <small>('+esc(n.source)+(n.date?', '+esc(n.date):'')+') '+(NEWS_I+1)+'/'+NEWS_ITEMS.length+'</small></a>';el.classList.remove('out')},350)};
+ show();clearInterval(NEWS_TIMER);
+ NEWS_TIMER=setInterval(function(){NEWS_I=(NEWS_I+1)%NEWS_ITEMS.length;show()},4000)}
+function loadNews(){if(!NEWS_ITEMS.length)renderNews(FALLBACK_NEWS);
  var feeds=['https://kathaliaprotidin.com/category/%e0%a6%9d%e0%a6%be%e0%a6%b2%e0%a6%95%e0%a6%be%e0%a6%a0%e0%a6%bf/feed/','https://www.southbdnews24.com/feed/'];
- var got=[];
- feeds.forEach(function(f){fetch('https://api.rss2json.com/v1/api.json?rss_url='+encodeURIComponent(f))
+ var got=[],done=0;
+ feeds.forEach(function(f){fetch('https://api.rss2json.com/v1/api.json?rss_url='+encodeURIComponent(f)+'&_='+Date.now())
   .then(function(r){return r.json()}).then(function(j){
    if(j&&j.items){j.items.forEach(function(it){
     if(f.indexOf('southbd')>-1&&!/(ঝালকাঠি|নলছিটি|রাজাপুর|কাঠালিয়া|কাঁঠালিয়া)/.test(it.title))return;
-    got.push({title:it.title,url:it.link,source:f.indexOf('southbd')>-1?'South BD News 24':'কাঠালিয়া প্রতিদিন',date:(it.pubDate||'').slice(0,10)})});
-    if(got.length)renderNews(got.slice(0,10).concat(FALLBACK_NEWS.slice(0,3)))}
-  }).catch(function(){})})}
-loadNews();
-
+    got.push({title:it.title,url:it.link,source:f.indexOf('southbd')>-1?'South BD News 24':'কাঠালিয়া প্রতিদিন',date:(it.pubDate||'').slice(0,10),ts:Date.parse(it.pubDate)||0})})}
+  }).catch(function(){}).then(function(){done++;
+   if(done===feeds.length&&got.length){got.sort(function(a,b){return b.ts-a.ts});
+    var seen={},uniq=got.filter(function(n){if(seen[n.title])return false;seen[n.title]=1;return true});
+    NEWS_I=0;renderNews(uniq.slice(0,12).concat(FALLBACK_NEWS.slice(0,3)))}})})}
+loadNews();setInterval(loadNews,5*60*1000);
+document.addEventListener('visibilitychange',function(){if(!document.hidden)loadNews()});
 /* GOV NOTICE BOARD — live fetch gov notice pages via CORS proxy, fallback researched notices */
 var FALLBACK_NOTICES=[
  {id:'dr-shoaib-chamber-closed-2026-12-19',expires:'2026-12-19',tag:'স্বাস্থ্য',cls:'health',cat:'স্বাস্থ্য',title:'জরুরি বিজ্ঞপ্তি: ডা. শোয়েব এইচ খান বিদেশে থাকায় ১৮ ডিসেম্বর পর্যন্ত সকল চেম্বার বন্ধ — ১৯ ডিসেম্বর শনিবার থেকে আবার রোগী দেখা শুরু',src:'ডা. শোয়েব এইচ খান মাতৃ ও শিশু পরিচর্যা কেন্দ্র',date:'১৩ ডিসেম্বর ২০২৬',url:'https://hmshahinalom69.github.io/Jhalokathi-distric/doctor/'},
@@ -1713,7 +1720,7 @@ function renderContributors(){
 }
 renderContributors();
 renderHome();renderSvc();renderUpa();if(location.hash&&location.hash.length>2)applyRoute();
-if(!/AmaderJhalokatiApp/.test(navigator.userAgent)&&'serviceWorker' in navigator){navigator.serviceWorker.register('sw.js?v=46',{updateViaCache:'none'}).catch(function(){})}
+if(!/AmaderJhalokatiApp/.test(navigator.userAgent)&&'serviceWorker' in navigator){navigator.serviceWorker.register('sw.js?v=47',{updateViaCache:'none'}).catch(function(){})}
 
 /* PRESS ANIMATION FIX v3: visible press + delayed navigation */
 (function(){
