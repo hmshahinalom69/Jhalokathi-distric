@@ -454,6 +454,9 @@ img{content-visibility:auto}
 .govnotice .gn-tx b{display:block;font-size:14.5px;line-height:1.35;font-weight:700;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .govnotice .gn-tx small{color:#64748b;font-size:12px}
 .govnotice .gn-arrow{flex:none;color:#1565c0;font-weight:800;margin-top:4px}
+.govnotice .gn-main{flex:1;min-width:0;display:flex;gap:10px;align-items:flex-start;text-decoration:none;color:#12261f}
+.govnotice .gn-x{flex:none;width:28px;height:28px;border:0;border-radius:50%;background:#fee2e2;color:#dc2626;font-size:18px;font-weight:800;line-height:1;cursor:pointer;margin-top:2px}
+.govnotice .gn-x:active{background:#fecaca}
 .govnotice .gn-foot{display:flex;flex-wrap:wrap;gap:7px;padding:11px 14px;background:#f8fafc;border-top:1px solid #e2e8f0}
 .govnotice .gn-foot a{font-size:12.5px;font-weight:700;color:#0b3d91;background:#dbeafe;border-radius:999px;padding:6px 11px;text-decoration:none}
 .govnotice .gn-foot a:active{background:#bfdbfe}
@@ -1571,6 +1574,7 @@ loadNews();
 
 /* GOV NOTICE BOARD — live fetch gov notice pages via CORS proxy, fallback researched notices */
 var FALLBACK_NOTICES=[
+ {id:'dr-shoaib-chamber-closed-2026-12-19',expires:'2026-12-19',tag:'স্বাস্থ্য',cls:'health',cat:'স্বাস্থ্য',title:'জরুরি বিজ্ঞপ্তি: ডা. শোয়েব এইচ খান বিদেশে থাকায় ১৮ ডিসেম্বর পর্যন্ত সকল চেম্বার বন্ধ — ১৯ ডিসেম্বর শনিবার থেকে আবার রোগী দেখা শুরু',src:'ডা. শোয়েব এইচ খান মাতৃ ও শিশু পরিচর্যা কেন্দ্র',date:'১৩ ডিসেম্বর ২০২৬',url:'https://hmshahinalom69.github.io/Jhalokathi-distric/doctor/'},
  {tag:'চাকরি',cls:'job',cat:'চাকরি',title:'ভূমি মন্ত্রণালয়ে সার্ভেয়ার পদে ৩০২ জন নিয়োগ — আবেদন শুরু ১৩ ডিসেম্বর, শেষ তারিখ ১২ জানুয়ারি ২০২৭',src:'ভূমি মন্ত্রণালয়',date:'১৩ ডিসেম্বর ২০২৬',url:'https://minlandir.teletalk.com.bd'},
  {tag:'চাকরি',cls:'job',cat:'চাকরি',title:'বাংলাদেশ ধান গবেষণা ইনস্টিটিউটে (ব্রি) ৪৮ পদে নিয়োগ — শেষ তারিখ ১১ জানুয়ারি ২০২৭',src:'ধান গবেষণা ইনস্টিটিউট',date:'১২ ডিসেম্বর ২০২৬',url:'https://brri.teletalk.com.bd'},
  {tag:'সরকারি',cls:'gov',cat:'সরকারি',title:'ঝালকাঠিতে জাতীয় সাংস্কৃতিক উৎসব ও সম্প্রীতির মেলা চলছে — জেলা প্রশাসন শিশু পার্কে ২৭ ডিসেম্বর পর্যন্ত',src:'জেলা প্রশাসন, ঝালকাঠি',date:'১২ ডিসেম্বর ২০২৬',url:'https://samajerdorpon.com/2026/12/12/%e0%a6%9d%e0%a6%be%e0%a6%b2%e0%a6%95%e0%a6%be%e0%a6%a0%e0%a6%bf%e0%a6%a4%e0%a7%87-%e0%a6%9c%e0%a6%be%e0%a6%a4%e0%a7%80%e0%a7%9f-%e0%a6%b8%e0%a6%82%e0%a6%b8%e0%a7%8d%e0%a6%95%e0%a7%83%e0%a6%a4/'},
@@ -1617,21 +1621,27 @@ var GN_RSS=[
 ];
 var GN_ITEMS=FALLBACK_NOTICES.slice(),GN_POS=0,GN_TIMER=null,GN_PAUSED=false;
 function gnCat(n){return n.cat||(n.cls==='job'?'চাকরি':n.cls==='bank'?'ব্যাংক':n.cls==='adm'?'ভর্তি':n.cls==='edu'?'শিক্ষা':'সরকারি')}
-function gnItemHTML(n){return '<a class="gn-item" href="'+n.url+'" target="_blank" rel="noopener"><span class="gn-tag '+(n.cls||'gov')+'">'+esc(gnCat(n))+'</span><span class="gn-tx"><b>'+esc(n.title)+'</b><small>'+esc(n.src)+(n.date?' · '+esc(n.date):'')+'</small></span><span class="gn-arrow">›</span></a>'}
+function gnId(n){if(n.id)return n.id;var h=0,str=(n.title||'')+'|'+(n.url||'');for(var i=0;i<str.length;i++){h=((h<<5)-h+str.charCodeAt(i))|0}return 'n'+Math.abs(h)}
+function gnDismissed(){try{return JSON.parse(localStorage.getItem('aj-dismissed-notices')||'[]')}catch(e){return[]}}
+function gnVisible(){var dis=gnDismissed(),now=new Date();return GN_ITEMS.filter(function(n){if(n.expires&&now>=new Date(n.expires+'T00:00:00+06:00'))return false;return dis.indexOf(gnId(n))<0})}
+function dismissNotice(id,ev){if(ev){ev.preventDefault();ev.stopPropagation()}var dis=gnDismissed();if(dis.indexOf(id)<0)dis.push(id);try{localStorage.setItem('aj-dismissed-notices',JSON.stringify(dis.slice(-200)))}catch(e){}renderNotices()}
+function gnItemHTML(n){var id=gnId(n);return '<div class="gn-item"><a class="gn-main" href="'+n.url+'" target="_blank" rel="noopener"><span class="gn-tag '+(n.cls||'gov')+'">'+esc(gnCat(n))+'</span><span class="gn-tx"><b>'+esc(n.title)+'</b><small>'+esc(n.src)+(n.date?' · '+esc(n.date):'')+'</small></span><span class="gn-arrow">›</span></a><button class="gn-x" type="button" aria-label="নোটিশটি সরান" title="সরান" onclick="dismissNotice(\''+id+'\',event)">×</button></div>'}
+var GN_VISIBLE=[];
 function renderNotices(){
  var t=$('gntrack');if(!t)return;
- var items=GN_ITEMS.length>5?GN_ITEMS.concat(GN_ITEMS.slice(0,5)):GN_ITEMS;
- t.innerHTML=items.map(gnItemHTML).join('');
+ GN_VISIBLE=gnVisible();
+ var items=GN_VISIBLE.length>5?GN_VISIBLE.concat(GN_VISIBLE.slice(0,5)):GN_VISIBLE;
+ t.innerHTML=items.length?items.map(gnItemHTML).join(''):'<div class="gn-item"><span class="gn-tx"><b>নতুন নোটিশ নেই</b></span></div>';
  t.style.transition='none';t.style.transform='translateY(0)';GN_POS=0;
  if(GN_TIMER)clearInterval(GN_TIMER);
- if(GN_ITEMS.length>5){GN_TIMER=setInterval(gnStep,2600)}
+ if(GN_VISIBLE.length>5){GN_TIMER=setInterval(gnStep,2600)}
 }
 function gnStep(){
  var t=$('gntrack');if(!t||GN_PAUSED||document.hidden)return;
  GN_POS++;
  t.style.transition='transform .65s ease';
  t.style.transform='translateY(-'+(GN_POS*56)+'px)';
- if(GN_POS>=GN_ITEMS.length){setTimeout(function(){t.style.transition='none';t.style.transform='translateY(0)';GN_POS=0},700)}
+ if(GN_POS>=GN_VISIBLE.length){setTimeout(function(){t.style.transition='none';t.style.transform='translateY(0)';GN_POS=0},700)}
 }
 (function(){var v=$('gnview');if(!v)return;
  ['pointerdown','touchstart','mouseenter'].forEach(function(e){v.addEventListener(e,function(){GN_PAUSED=true},{passive:true})});
@@ -1703,7 +1713,7 @@ function renderContributors(){
 }
 renderContributors();
 renderHome();renderSvc();renderUpa();if(location.hash&&location.hash.length>2)applyRoute();
-if(!/AmaderJhalokatiApp/.test(navigator.userAgent)&&'serviceWorker' in navigator){navigator.serviceWorker.register('sw.js?v=45',{updateViaCache:'none'}).catch(function(){})}
+if(!/AmaderJhalokatiApp/.test(navigator.userAgent)&&'serviceWorker' in navigator){navigator.serviceWorker.register('sw.js?v=46',{updateViaCache:'none'}).catch(function(){})}
 
 /* PRESS ANIMATION FIX v3: visible press + delayed navigation */
 (function(){
