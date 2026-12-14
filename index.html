@@ -684,6 +684,12 @@ section h2{margin-left:14px;margin-right:14px}
 @keyframes hintBounce{0%,100%{transform:translateX(-50%) translateY(0)}50%{transform:translateX(-50%) translateY(7px)}}
 @media(min-width:900px){#scrollhint{bottom:34px}}
 @media(prefers-reduced-motion:reduce){#scrollhint.on{animation:none}.compact-card.expanded .expand-body{animation:none}}
+.gnfloat{position:fixed;left:12px;right:12px;bottom:84px;z-index:9998;background:#fffbeb;border:2px solid #f59e0b;border-radius:18px;box-shadow:0 14px 40px rgba(0,0,0,.28);padding:12px 14px;max-width:560px;margin:0 auto;animation:gnin .4s ease}
+@keyframes gnin{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+.gnfloat h3{margin:0 34px 8px 0;font-size:16px;color:#92400e}
+.gnfloat .gn-item{border-top:1px solid #fde68a;padding:7px 0}
+.gnfloat-x{position:absolute;top:6px;right:10px;width:34px;height:34px;border:0;border-radius:50%;background:#dc2626;color:#fff;font-size:22px;line-height:1;cursor:pointer}
+.gnbackdrop{position:fixed;inset:0;z-index:9997;background:transparent}
 </style><!-- Search Console: replace PASTE_GOOGLE_CODE with the code from Google Search Console > HTML tag method, then remove comment markers:
 <meta name="msvalidate.01" content="PASTE_BING_CODE">
 -->
@@ -1643,6 +1649,18 @@ function renderNotices(){
  if(GN_TIMER)clearInterval(GN_TIMER);
  if(GN_VISIBLE.length>5){GN_TIMER=setInterval(gnStep,2600)}
 }
+
+/* FLOATING NOTICE — shows on entry, stays while scrolling, x = remember, tap outside = hide this visit */
+function gnFloatHide(){var f=$('gnfloat'),b=$('gnbackdrop');if(f)f.remove();if(b)b.remove()}
+function gnFloatDismiss(){gnVisible().slice(0,3).forEach(function(n){var dis=gnDismissed(),id=gnId(n);if(dis.indexOf(id)<0){dis.push(id);try{localStorage.setItem('aj-dismissed-notices',JSON.stringify(dis.slice(-200)))}catch(e){}}});gnFloatHide();renderNotices()}
+function gnFloatShow(){try{if(sessionStorage.getItem('aj-gnfloat-hidden'))return}catch(e){}
+ var items=gnVisible().slice(0,3);if(!items.length||$('gnfloat'))return;
+ var b=document.createElement('div');b.id='gnbackdrop';b.className='gnbackdrop';
+ b.onclick=function(){try{sessionStorage.setItem('aj-gnfloat-hidden','1')}catch(e){}gnFloatHide()};
+ var f=document.createElement('div');f.id='gnfloat';f.className='gnfloat';
+ f.innerHTML='<button class="gnfloat-x" type="button" aria-label="বন্ধ করুন" onclick="gnFloatDismiss()">×</button><h3>📢 জরুরি নোটিশ</h3>'+items.map(gnItemHTML).join('');
+ document.body.appendChild(b);document.body.appendChild(f)}
+setTimeout(gnFloatShow,900);
 function gnStep(){
  var t=$('gntrack');if(!t||GN_PAUSED||document.hidden)return;
  GN_POS++;
@@ -1720,7 +1738,7 @@ function renderContributors(){
 }
 renderContributors();
 renderHome();renderSvc();renderUpa();if(location.hash&&location.hash.length>2)applyRoute();
-if(!/AmaderJhalokatiApp/.test(navigator.userAgent)&&'serviceWorker' in navigator){navigator.serviceWorker.register('sw.js?v=47',{updateViaCache:'none'}).catch(function(){})}
+if(!/AmaderJhalokatiApp/.test(navigator.userAgent)&&'serviceWorker' in navigator){navigator.serviceWorker.register('sw.js?v=48',{updateViaCache:'none'}).catch(function(){})}
 
 /* PRESS ANIMATION FIX v3: visible press + delayed navigation */
 (function(){
