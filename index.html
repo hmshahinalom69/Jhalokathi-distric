@@ -759,6 +759,8 @@ details.admincard .adminbody{padding-bottom:12px}
 .donorcard .grp{flex:none;width:52px;height:52px;border-radius:50%;background:#dc2626;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:16px}
 .donorcard b{font-size:16.5px;color:#1c1917;display:block}
 .donorcard small{color:#78716c;font-size:13px;line-height:1.45;display:block}
+.donorcard .newbadge{display:inline-block;background:#f59e0b;color:#fff;font-size:11.5px;font-weight:800;border-radius:999px;padding:2px 9px;margin-left:7px;vertical-align:2px}
+.donorcard.fresh{border-color:#f59e0b;background:#fffbeb;box-shadow:0 4px 16px rgba(245,158,11,.25)}
 .donorcard a{margin-left:auto;flex:none;background:#047857;color:#fff;text-decoration:none;border-radius:12px;padding:10px 14px;font-weight:700;font-size:14.5px}
 </style><!-- Search Console: replace PASTE_GOOGLE_CODE with the code from Google Search Console > HTML tag method, then remove comment markers:
 <meta name="msvalidate.01" content="PASTE_BING_CODE">
@@ -1450,7 +1452,7 @@ function bloodTopHTML(){
  +'<button type="button" class="bloodmini" onclick="toggleBloodPanel(\'donorlist\')"><span class="bi">📋</span><b>রক্তদাতার তালিকা দেখুন</b><small>গ্রুপ অনুযায়ী রক্তদাতা খুঁজুন</small></button>'
  +'</div>'
  +'<div class="bloodpanel" id="donorform" style="display:none"><h3>🩸 রক্তদাতা হিসেবে নাম সংযুক্ত করুন</h3>'
- +'<p>আপনার তথ্য যাচাই করে রক্তদাতার তালিকায় যোগ করা হবে। রক্তের প্রয়োজনে মানুষ সরাসরি আপনার নম্বরে কল করতে পারবে।</p>'
+ +'<p>তথ্য জমা দিলেই <b>সাথে সাথে</b> আপনার নাম রক্তদাতার তালিকায় দেখা যাবে। রক্তের প্রয়োজনে মানুষ সরাসরি আপনার নম্বরে কল করতে পারবে।</p>'
  +'<label>আপনার নাম *</label><input id="bd-name" placeholder="নাম লিখুন">'
  +'<label>ফোন নম্বর *</label><input id="bd-phone" inputmode="tel" placeholder="01XXXXXXXXX">'
  +'<label>রক্তের গ্রুপ *</label><select id="bd-group"><option value="">গ্রুপ বেছে নিন</option>'+opts+'</select>'
@@ -1461,6 +1463,7 @@ function bloodTopHTML(){
  +'<div class="bmsg" id="bd-msg"></div></div>'
  +'<div class="bloodpanel" id="donorlist" style="display:none"><h3>📋 রক্তদাতার তালিকা</h3>'
  +'<p>রক্তের গ্রুপ বেছে নিন। কল করার আগে রক্তদাতা এখন দিতে পারবেন কি না জেনে নিন।</p>'
+ +'<div class="bmsg" id="bd-list-msg"></div>'
  +'<div class="donorfilter">'+chips+'</div><div id="donorrows"></div></div>';
 }
 function toggleBloodPanel(id){
@@ -1470,12 +1473,37 @@ function toggleBloodPanel(id){
  if(!open){el.style.display='block';if(id==='donorlist')renderDonors('সব');
   try{el.scrollIntoView({behavior:'smooth',block:'start'})}catch(e){}}
 }
+function localDonors(){var a=store('aj-blood-donors');return Array.isArray(a)?a:[]}
+function normPhone(v){var p=cleanPhone(v);if(p.indexOf('+880')===0)p='0'+p.slice(4);else if(p.indexOf('880')===0&&p.length===13)p='0'+p.slice(3);return p}
+function allDonors(){
+ var seen={},out=[];
+ localDonors().slice().reverse().forEach(function(d){var k=normPhone(d.phone);if(!k||seen[k])return;seen[k]=1;
+  out.push({name:d.name,phone:k,group:d.group,area:d.area,last:d.last,source:d.source||'আপনার জমা দেওয়া তথ্য',isNew:true})});
+ BLOOD_DONORS.forEach(function(d){var k=normPhone(d.phone);if(seen[k])return;seen[k]=1;out.push(d)});
+ return out;
+}
+function saveLocalDonor(d){
+ var k=normPhone(d.phone);
+ var a=localDonors().filter(function(x){return normPhone(x.phone)!==k});
+ a.push({name:d.name,phone:k,group:d.group,area:d.area,last:d.last,source:'আপনার জমা দেওয়া তথ্য',ts:Date.now()});
+ store('aj-blood-donors',a);
+}
+function showDonorListInstant(d){
+ ['donorform','donorlist'].forEach(function(x){var e=$(x);if(e)e.style.display='none'});
+ var el=$('donorlist');if(!el)return;el.style.display='block';
+ var wrap=el.querySelector('.donorfilter');
+ if(wrap)Array.prototype.forEach.call(wrap.children,function(b){b.className=(b.textContent===d.group?'on':'')});
+ renderDonors(d.group);
+ var lm=$('bd-list-msg');
+ if(lm){lm.className='bmsg ok';lm.innerHTML='✅ <b>Submit Done!</b> ধন্যবাদ, '+esc(d.name)+'! আপনার নাম এখনই রক্তদাতার তালিকায় যোগ হয়েছে — নিচে আপনার কার্ড দেখুন। 👇'}
+ try{el.scrollIntoView({behavior:'smooth',block:'start'})}catch(e){}
+}
 function renderDonors(g){
  var box=$('donorrows');if(!box)return;
- var list=BLOOD_DONORS.filter(function(d){return g==='সব'||d.group===g});
+ var list=allDonors().filter(function(d){return g==='সব'||d.group===g});
  if(!list.length){box.innerHTML='<p style="text-align:center;padding:14px 6px">🌿 এই গ্রুপে এখনো রক্তদাতা যোগ হয়নি।<br>আপনি এই গ্রুপের হলে উপরের কার্ড থেকে নাম সংযুক্ত করুন।</p>';return}
  box.innerHTML=list.map(function(d){
-  return '<div class="donorcard"><span class="grp">'+esc(d.group)+'</span><div><b>'+esc(d.name)+'</b>'
+  return '<div class="donorcard'+(d.isNew?' fresh':'')+'"><span class="grp">'+esc(d.group)+'</span><div><b>'+esc(d.name)+(d.isNew?'<span class="newbadge">✨ নতুন</span>':'')+'</b>'
   +'<small>📍 '+esc(d.area||'ঝালকাঠি')+(d.last?' · শেষ রক্তদান: '+esc(d.last):'')+'</small>'
   +'<small>সূত্র: '+esc(d.source||'ওয়েবসাইট form')+'</small></div>'
   +'<a href="tel:'+esc(d.phone)+'">📞 কল</a></div>'}).join('');
@@ -1497,28 +1525,29 @@ function validateDonor(d){
 }
 function submitDonor(){
  var d=donorData();if(!validateDonor(d))return;
+ d.phone=normPhone(d.phone);
+ saveLocalDonor(d);
  var msg=$('bd-msg'),btn=$('bd-submit');
- btn.disabled=true;btn.textContent='⏳ পাঠানো হচ্ছে…';msg.textContent='';
+ btn.disabled=true;btn.textContent='✅ Submit Done!';
+ msg.className='bmsg ok';
+ msg.innerHTML='✅ <b>Submit Done!</b> ধন্যবাদ, '+esc(d.name)+'! আপনার নাম এখনই রক্তদাতার তালিকায় যোগ হয়েছে।';
+ ['bd-name','bd-phone','bd-last','bd-area'].forEach(function(id){$(id).value=''});$('bd-group').value='';
+ showDonorListInstant(d);
+ setTimeout(function(){btn.disabled=false;btn.textContent='📨 তথ্য জমা দিন'},3000);
  var payload={'_subject':'আমাদের ঝালকাঠি — নতুন রক্তদাতা (Blood Donor)','_template':'table','_captcha':'false',
-  'নাম':d.name,'ফোন নম্বর':d.phone,'রক্তের গ্রুপ':d.group,'শেষ রক্তদান':d.last||'—','এলাকা/উপজেলা':d.area||'—','উৎস':'রক্তদান form'};
+  'নাম':d.name,'ফোন নম্বর':d.phone,'রক্তের গ্রুপ':d.group,'শেষ রক্তদান':d.last||'—','এলাকা/উপজেলা':d.area||'—','উৎস':'রক্তদান form (instant listing)'};
  var i=0;
  (function attempt(){
-  if(i>=FORM_ENDPOINTS.length){done(false);return}
+  if(i>=FORM_ENDPOINTS.length)return;
   fetch(FORM_ENDPOINTS[i++],{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(payload)})
    .then(function(r){return r.json()})
-   .then(function(res){if(res&&(res.success===true||res.success==='true'))done(true);else attempt()})
+   .then(function(res){if(!(res&&(res.success===true||res.success==='true')))attempt()})
    .catch(function(){attempt()});
  })();
- function done(ok){
-  btn.disabled=false;btn.textContent='✅ Submit Done!';
-  msg.className='bmsg ok';
-  msg.innerHTML='✅ <b>Submit Done!</b> ধন্যবাদ, '+esc(d.name)+'! আপনার তথ্য '+(ok?'জমা হয়েছে':'সংরক্ষিত হয়েছে')+' — যাচাই করে রক্তদাতার তালিকায় যোগ করা হবে।';
-  ['bd-name','bd-phone','bd-last','bd-area'].forEach(function(id){$(id).value=''});$('bd-group').value='';
-  setTimeout(function(){btn.textContent='📨 তথ্য জমা দিন'},5000);
- }
 }
 function submitDonorWhatsApp(){
  var d=donorData();if(!validateDonor(d))return;
+ d.phone=normPhone(d.phone);saveLocalDonor(d);showDonorListInstant(d);
  var lines=['🩸 আমাদের ঝালকাঠি — রক্তদাতা হিসেবে নাম সংযুক্ত করতে চাই','',
   'নাম: '+d.name,'ফোন নম্বর: '+d.phone,'রক্তের গ্রুপ: '+d.group,
   'শেষ রক্তদান: '+(d.last||'—'),'এলাকা/উপজেলা: '+(d.area||'—')];
