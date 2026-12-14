@@ -1743,7 +1743,7 @@ function goSuggest(i){var x=$('suggest')._hits[i];$('suggest').style.display='no
  if(x.upa!==undefined){openUpa(x.upa);return}
  openCat(x.cat);$('dq').value=x.t.split(' (')[0];renderList()}
 function renderHome(){
- var first=['boat','bus','emergency','doctor','hospital','pharmacy','parlour','ambulance','car','blood','police','fire'];
+ var first=['boat','bus','emergency','doctor','hospital','pharmacy','blood','ambulance','car','parlour','police','fire'];
  var ordered=first.map(function(id){return CATS.filter(function(c){return c[0]===id})[0]}).filter(Boolean)
   .concat(CATS.filter(function(c){return first.indexOf(c[0])<0}));
  $('homegrid').innerHTML=ordered.map(function(c){var n=c[0]==='ledger'?0:catCount(c[0]);
