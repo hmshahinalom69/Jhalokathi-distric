@@ -710,6 +710,35 @@ section h2{margin-left:14px;margin-right:14px}
 .gnfloat-x{position:absolute;top:10px;right:10px;width:40px;height:40px;border:2px solid rgba(255,255,255,.9);border-radius:50%;background:linear-gradient(135deg,#f97316,#dc2626);color:#fff;font-size:26px;line-height:1;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.4);z-index:2}
 .gnfloat-bar{position:absolute;left:0;bottom:0;height:5px;width:100%;background:linear-gradient(90deg,#2563eb,#facc15,#f97316,#ef4444);transform-origin:left;animation:gnbar 3s linear forwards}
 @keyframes gnbar{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+
+/* UNION COMPACT v70 */
+.uniongrid{display:grid!important;grid-template-columns:1fr 1fr!important;gap:10px!important;padding:0 14px 14px!important}
+.unioncard{width:auto!important;margin:0!important;padding:12px 11px!important;border-radius:18px!important;min-height:132px}
+.unioncard .uic{font-size:30px!important;margin-bottom:5px!important}
+.unioncard b{font-size:15.5px!important;line-height:1.35}
+.unioncard small{font-size:12.5px!important;line-height:1.45}
+.unioncard .vc{margin-top:6px!important;font-size:12.5px!important;padding:2px 8px!important}
+.villagegrid{display:grid!important;grid-template-columns:1fr 1fr!important;gap:9px!important;padding:0!important}
+.villagecard{padding:10px 11px!important;border-radius:15px!important}
+.villagecard .vic{font-size:20px!important;display:inline!important;margin-right:5px}
+.villagecard b{display:inline!important;font-size:14.5px!important}
+.villagecard small{display:block;margin-top:3px;font-size:12px}
+.unionhero{margin:10px 14px 0!important;padding:14px 16px!important;border-radius:20px;background:var(--ugrad,linear-gradient(135deg,#065f46,#059669))!important;color:#fff!important;display:flex;align-items:center;gap:13px;box-shadow:0 12px 28px rgba(6,78,59,.25)}
+.unionhero .uhic{font-size:38px;line-height:1;flex:none}
+.unionhero h3{color:#fff!important;font-size:21px!important;margin:0!important;line-height:1.35}
+.unionhero p{color:#ecfdf5!important;margin:2px 0 0!important;font-size:14px!important}
+#unionbody .ustats{margin:10px 14px 0!important;gap:8px!important}
+#unionbody .ustat{padding:8px 6px!important;border-radius:14px}
+#unionbody .ustat .n{font-size:18px!important}
+details.admincard{margin:10px 14px 0;background:linear-gradient(150deg,rgba(255,255,255,.97),rgba(236,253,245,.92));border:1.5px solid rgba(167,243,208,.95);border-radius:18px;padding:4px 14px;box-shadow:0 10px 24px rgba(6,78,59,.12)}
+details.admincard summary{cursor:pointer;list-style:none;padding:10px 0;font-weight:800;color:#064e3b;font-size:16.5px}
+details.admincard summary::-webkit-details-marker{display:none}
+details.admincard summary small{display:block;font-weight:600;color:#4b5563;font-size:13px;margin-top:2px;line-height:1.45}
+details.admincard .adminbody{padding-bottom:12px}
+#unionbody .villagesec{padding:12px 14px 2px!important}
+#unionbody .villagesec h2{margin:0!important;font-size:20px}
+#unionbody .villagesec .ssub{margin:6px 0 8px!important;padding:8px 12px!important}
+@media(min-width:900px){.uniongrid{grid-template-columns:repeat(4,1fr)!important;padding:0 36px 20px!important}.villagegrid{grid-template-columns:repeat(4,1fr)!important}.unionhero,details.admincard{margin-left:36px!important;margin-right:36px!important}#unionbody .ustats{margin-left:auto!important;margin-right:auto!important}}
 </style><!-- Search Console: replace PASTE_GOOGLE_CODE with the code from Google Search Console > HTML tag method, then remove comment markers:
 <meta name="msvalidate.01" content="PASTE_BING_CODE">
 -->
@@ -1174,18 +1203,25 @@ function openUnion(i,j){var u=UPAZILA[i];if(!u||!u.unions[j])return;var x=u.unio
  navPush('#/union/'+i+'/'+j);drawer(false);closeSearch();
  $('uniontitle').textContent=bn(j+1)+'নং '+x[0]+' ইউনিয়ন';
  var web=x[7]||inf.web||'';
- var h='<div class="card" style="margin-top:12px;background:'+u.grad+';color:#fff"><div style="font-size:56px;line-height:1">🏘️</div>'
-  +'<h3 style="color:#fff;font-size:24px;margin:8px 0 2px">'+bn(j+1)+'নং '+esc(x[0])+' ইউনিয়ন</h3>'
-  +'<p style="color:#ecfdf5">'+esc(u.name)+' উপজেলা, ঝালকাঠি জেলা</p></div>';
+ var h='<div class="unionhero" style="--ugrad:'+u.grad+'"><span class="uhic">🏘️</span><div>'
+  +'<h3>'+bn(j+1)+'নং '+esc(x[0])+' ইউনিয়ন</h3>'
+  +'<p>'+esc(u.name)+' উপজেলা, ঝালকাঠি জেলা</p></div></div>';
  h+='<div class="ustats"><div class="ustat"><div class="n">🏡 '+bn(inf.v.length)+'</div><small>গ্রামসমূহ</small></div>'
   +(inf.a?'<div class="ustat"><div class="n">'+fmtN(inf.a)+'</div><small>আয়তন (একর)</small></div>':'')
   +(inf.p?'<div class="ustat"><div class="n">'+fmtN(inf.p)+'</div><small>জনসংখ্যা ('+bn(inf.py||2011)+')</small></div>':'')+'</div>';
  /* top: only chairman/admin + secretary */
- h+='<div class="card"><h3>👥 চেয়ারম্যান ও সচিব</h3>'
+ h+='<details class="admincard"><summary>👥 প্রশাসক ও সচিব — বিস্তারিত দেখতে চাপ দিন ›<small>'+esc(curName)+' · সচিব: '+esc(x[4])+'</small></summary><div class="adminbody">'
   +personHTML('বর্তমান দায়িত্বে',curName,'','প্রশাসকের নম্বর প্রকাশিত হয়নি')
   +personHTML(i===0&&j===6?'চেয়ারম্যান (নির্বাচিত)':'সাবেক চেয়ারম্যান (২০২১–২০২৬)',x[2],chairPhone,'')
   +personHTML('সচিব / প্রশাসনিক কর্মকর্তা',x[4],x[5],x[6])
-  +'</div>';
+  +'</div></details>';
+ /* village cards, each village own card */
+ h+='<section class="villagesec"><h2>🏡 গ্রামসমূহ ('+bn(inf.v.length)+'টি)</h2>'
+  +(inf.rc&&inf.rc>inf.v.length?'<p class="ssub">সরকারি হিসাবে মোট '+bn(inf.rc)+'টি গ্রাম; যাচাই করা নাম '+bn(inf.v.length)+'টির নাম দেওয়া হলো।</p>':'<p class="ssub">সকল গ্রামের তালিকা।</p>')
+  +(inf.note?'<p class="ssub">'+esc(inf.note)+'</p>':'')+'</section>'
+  +'<div class="card"><div class="villagegrid">'
+  +inf.v.map(function(v,k){return '<div class="villagecard"><span class="vic">🏡</span><b>'+bn(k+1)+'. '+esc(v)+'</b><small>'+esc(x[0])+' ইউনিয়ন · '+esc(u.name)+' উপজেলা</small></div>'}).join('')
+  +'</div><p style="color:#9ca3af;font-size:12px;margin-top:10px">সূত্র: ইউনিয়ন পরিষদ ওয়েবসাইট, বাংলাপিডিয়া, Barisalpedia (BBS)।</p></div>';
  /* emergency / important info centre card (collapsed, minimal scroll) */
  h+='<details class="svc"><summary>🚨 জরুরি ও গুরুত্বপূর্ণ তথ্য সেবা কেন্দ্র ›</summary><div class="svcbody">'
   +'<p style="color:#6b7280;margin-top:0">মেম্বারদের নাম-নম্বর, কার্যালয়, ওয়েবসাইট আর ইউনিয়নের সব গুরুত্বপূর্ণ তথ্য এখানে।</p>';
@@ -1204,13 +1240,7 @@ function openUnion(i,j){var u=UPAZILA[i];if(!u||!u.unions[j])return;var x=u.unio
    +more.facts.map(function(f){return '<div class="edurow"><b>'+esc(f[0])+'</b><small>'+esc(f[1])+'</small></div>'}).join('');
  }
  h+='</div></details>';
- /* village cards, each village own card */
- h+='<section style="padding-bottom:4px"><h2>🏡 গ্রামসমূহ ('+bn(inf.v.length)+'টি)</h2>'
-  +(inf.rc&&inf.rc>inf.v.length?'<p class="ssub">সরকারি হিসাবে মোট '+bn(inf.rc)+'টি গ্রাম; যাচাই করা নাম '+bn(inf.v.length)+'টির নাম দেওয়া হলো।</p>':'<p class="ssub">সকল গ্রামের তালিকা।</p>')
-  +(inf.note?'<p class="ssub">'+esc(inf.note)+'</p>':'')+'</section>'
-  +'<div class="card"><div class="villagegrid">'
-  +inf.v.map(function(v,k){return '<div class="villagecard"><span class="vic">🏡</span><b>'+bn(k+1)+'. '+esc(v)+'</b><small>'+esc(x[0])+' ইউনিয়ন · '+esc(u.name)+' উপজেলা</small></div>'}).join('')
-  +'</div><p style="color:#9ca3af;font-size:12px;margin-top:10px">সূত্র: ইউনিয়ন পরিষদ ওয়েবসাইট, বাংলাপিডিয়া, Barisalpedia (BBS)।</p></div>';
+
  h+='<div class="card"><h3>🏘️ '+esc(u.name)+'র অন্যান্য ইউনিয়ন</h3><div class="uniongrid" style="padding:0">'
   +u.unions.map(function(y,k){if(k===j)return '';var inf2=UNIONINFO[i+'-'+k]||{v:[]};
     return '<button class="unioncard" onclick="openUnion('+i+','+k+')"><span class="uic">🏘️</span><b>'+bn(k+1)+'নং '+esc(y[0])+'</b><span class="vc">🏡 '+bn(inf2.v.length)+'টি গ্রাম</span></button>'}).join('')
