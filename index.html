@@ -171,12 +171,12 @@ form input:focus,form select:focus,form textarea:focus{border-color:#059669}
 .person .src{color:#9ca3af;font-size:12px}
 
 /* Public information submission */
-.submit-highlight{margin:18px 16px 4px;border:0;width:calc(100% - 32px);text-align:left;color:#fff;border-radius:24px;padding:20px;background:linear-gradient(135deg,#dc2626,#f97316 52%,#059669);box-shadow:0 14px 30px rgba(220,38,38,.28);position:relative;overflow:hidden;cursor:pointer;font-family:inherit}
-.submit-highlight:before{content:"📝";position:absolute;right:12px;top:2px;font-size:76px;opacity:.22;transform:rotate(-8deg)}
+.submit-highlight{margin:12px 16px 4px;border:0;width:calc(100% - 32px);height:auto!important;min-height:0!important;text-align:left;color:#fff;border-radius:20px;padding:14px 16px;box-sizing:border-box;background:linear-gradient(135deg,#dc2626,#f97316 52%,#059669);box-shadow:0 14px 30px rgba(220,38,38,.28);position:relative;overflow:hidden;cursor:pointer;font-family:inherit}
+.submit-highlight:before{content:"📝";position:absolute;right:10px;top:0;font-size:52px;opacity:.22;transform:rotate(-8deg)}
 .submit-highlight small{display:inline-block;background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.45);border-radius:999px;padding:4px 10px;font-weight:700;font-size:13px}
-.submit-highlight b{display:block;font-size:27px;line-height:1.25;margin:9px 0 5px;position:relative;z-index:1}
-.submit-highlight span{display:block;font-size:15.5px;line-height:1.55;max-width:88%;position:relative;z-index:1}
-.submit-highlight .go{display:inline-block;background:#fff;color:#b91c1c;border-radius:999px;padding:9px 16px;font-weight:800;margin-top:13px;box-shadow:0 5px 14px rgba(0,0,0,.16)}
+.submit-highlight b{display:block;font-size:22px;line-height:1.25;margin:7px 0 3px;position:relative;z-index:1}
+.submit-highlight span:not(.ripple2){display:block;font-size:14px;line-height:1.5;max-width:88%;position:relative;z-index:1}
+.submit-highlight .go{display:inline-block;background:#fff;color:#b91c1c;border-radius:999px;padding:7px 13px;font-weight:800;margin-top:9px;font-size:14px;box-shadow:0 5px 14px rgba(0,0,0,.16)}
 #submitfab{position:fixed;right:max(14px,calc(50% - 246px));bottom:calc(92px + env(safe-area-inset-bottom));z-index:55;border:0;border-radius:999px;padding:13px 17px;color:#fff;background:linear-gradient(135deg,#dc2626,#f97316);font-family:inherit;font-size:16px;font-weight:800;box-shadow:0 10px 24px rgba(220,38,38,.38);cursor:pointer}
 #submitfab:active,.submit-highlight:active{transform:scale(.985)}
 .submit-head{margin:16px;background:linear-gradient(150deg,#064e3b,#047857);color:#fff;border-radius:24px;padding:22px;box-shadow:0 12px 26px rgba(6,78,59,.22)}
@@ -321,7 +321,7 @@ form input:focus,form select:focus,form textarea:focus{border-color:#059669!impo
 .press-anim .ic,.press-anim .bi{animation:pressIcon .55s cubic-bezier(.34,1.8,.64,1) both!important;display:inline-block}
 @keyframes pressFlash{0%{transform:scale(1)}25%{transform:scale(.88) rotate(-1.5deg);background:linear-gradient(135deg,#facc15,#f97316 55%,#ef4444)!important;color:#fff!important;box-shadow:0 0 0 5px rgba(250,204,21,.65),0 14px 34px rgba(239,68,68,.45)!important;filter:saturate(1.5) brightness(1.12)}55%{transform:scale(1.06) rotate(1deg);background:linear-gradient(135deg,#6ee7b7,#fde68a,#fda4af)!important;color:#064e3b!important}100%{transform:scale(1)}}
 @keyframes pressIcon{0%{transform:scale(1)}35%{transform:scale(1.45) rotate(-10deg)}65%{transform:scale(.85) rotate(8deg)}100%{transform:scale(1)}}
-.ripple2{position:absolute;border-radius:50%;pointer-events:none;background:radial-gradient(circle,rgba(255,255,255,.85) 0%,rgba(250,204,21,.45) 40%,transparent 70%);transform:translate(-50%,-50%) scale(0);animation:rip2 .6s ease-out forwards;z-index:99}
+.ripple2{position:absolute!important;display:block;margin:0;max-width:none;border-radius:50%;pointer-events:none;background:radial-gradient(circle,rgba(255,255,255,.85) 0%,rgba(250,204,21,.45) 40%,transparent 70%);transform:translate(-50%,-50%) scale(0);animation:rip2 .6s ease-out forwards;z-index:99}
 @keyframes rip2{to{transform:translate(-50%,-50%) scale(1);opacity:0}}
 button,a,.card,.icat,.svc,.upacard,.stat{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 
@@ -393,8 +393,7 @@ img{content-visibility:auto}
 .aiinput button{border:0;border-radius:999px;padding:0 18px;background:linear-gradient(135deg,#f97316,#dc2626);color:#fff;font-weight:800;font-family:inherit;cursor:pointer}
 .aiform input,.aiform select,.aiform textarea{width:100%;box-sizing:border-box;margin:5px 0;padding:10px;border:1px solid #a7f3d0;border-radius:11px;font-family:inherit}
 .aiform button{width:100%;padding:11px;border:0;border-radius:999px;background:linear-gradient(135deg,#f97316,#dc2626);color:#fff;font-weight:800;font-family:inherit;cursor:pointer}
-.submit-highlight.press-anim{animation:submitPress .45s ease both!important}
-@keyframes submitPress{0%{transform:scale(1)}35%{transform:scale(.97);filter:brightness(1.15)}100%{transform:scale(1)}}
+.submit-highlight.press-anim{animation:none!important;transform:none!important}
 .press-host{isolation:isolate}
 
 .vidbtn{border:0;background:linear-gradient(135deg,#dc2626,#f97316);color:#fff;font-family:inherit;font-weight:800;font-size:14px;padding:8px 13px;border-radius:999px;box-shadow:0 4px 14px rgba(220,38,38,.35);cursor:pointer;white-space:nowrap}
@@ -1745,12 +1744,12 @@ function renderContributors(){
 }
 renderContributors();
 renderHome();renderSvc();renderUpa();if(location.hash&&location.hash.length>2)applyRoute();
-if(!/AmaderJhalokatiApp/.test(navigator.userAgent)&&'serviceWorker' in navigator){navigator.serviceWorker.register('sw.js?v=50',{updateViaCache:'none'}).catch(function(){})}
+if(!/AmaderJhalokatiApp/.test(navigator.userAgent)&&'serviceWorker' in navigator){navigator.serviceWorker.register('sw.js?v=51',{updateViaCache:'none'}).catch(function(){})}
 
 /* PRESS ANIMATION FIX v3: visible press + delayed navigation */
 (function(){
  var SEL='button,a,.card,.icat,.svc,.upacard,.upacat,.unioncard,.stat,.place,.chips button,.see';
- function target(e){var t=e.target.closest?e.target.closest(SEL):null;if(!t)return null;if(t.closest('input,select,textarea,#aifab,#aipanel'))return null;return t}
+ function target(e){var t=e.target.closest?e.target.closest(SEL):null;if(!t)return null;if(t.closest('input,select,textarea,#aifab,#aipanel,.submit-highlight'))return null;return t}
  var downT=null,downX=0,downY=0,downAt=0;
  document.addEventListener('pointerdown',function(e){
    var t=target(e);downT=t;downX=e.clientX;downY=e.clientY;downAt=Date.now();
