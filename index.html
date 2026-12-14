@@ -673,6 +673,18 @@ section h2{margin-left:14px;margin-right:14px}
 .launchnotice h3{margin:0 0 7px;font-size:18px;line-height:1.4;color:#064e3b}
 .launchnotice p{margin:0;font-size:14.5px;line-height:1.65;color:#374151}
 @media(min-width:900px){.launchnotice{max-width:1072px;margin-left:auto;margin-right:auto}}
+/* Launch/bus grid alignment: equal-height rows, buttons pinned to bottom (2026-12-14) */
+.busgrid{align-items:stretch}
+.busgrid>.card{height:100%!important;margin-bottom:0!important;display:flex;flex-direction:column}
+.busgrid>.card.expanded{height:auto!important}
+.busgrid .cardhead{min-height:54px}
+.busgrid h3{min-height:2.7em;display:flex;align-items:flex-start}
+.busgrid .card-preview{min-height:2.9em}
+.busgrid .expand-toggle{margin-top:auto}
+.busgrid>.card>.bigcall{margin-top:auto;min-height:54px;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.35}
+.busgrid>.card:has(>.expand-toggle)>.bigcall{margin-top:10px}
+.busgrid .nophone{margin-top:10px;min-height:54px;display:flex;align-items:center;justify-content:center;text-align:center;padding:10px 8px;border-radius:14px;background:#f3f4f6;color:#6b7280;font-size:13.5px;font-weight:700;line-height:1.35;box-sizing:border-box}
+.busgrid>.card:not(:has(>.expand-toggle))>.nophone{margin-top:auto}
 /* doctor compact */
 .doccard.compact-card{padding:14px 14px 0!important}
 .doccard.compact-card .dochead{gap:11px}
@@ -1027,7 +1039,7 @@ function closeVideo(){$('vmodal').classList.remove('on');$('vframe').innerHTML='
 document.addEventListener('keydown',function(e){if(e.key==='Escape')closeVideo()});
 function openAtoZ(){drawer(false);closeSearch();show('atoz')}
 var _atozDone=false;
-function atozCards(cat,titles){var rows=(DATA[cat]||[]).filter(function(r){return !titles||titles.indexOf(r[0])>-1});if(cat==='doctor')return '<div class="doclist">'+dedupeDocRows(rows).map(function(x){return doctorCardHTML(x[0],x[1])}).join('')+'</div>';var old=curCat;curCat=cat;var h=rows.map(function(r){return cardHTML(r)}).join('');curCat=old;return cat==='bus'?'<div class="busgrid">'+h+'</div>':h}
+function atozCards(cat,titles){var rows=(DATA[cat]||[]).filter(function(r){return !titles||titles.indexOf(r[0])>-1});if(cat==='doctor')return '<div class="doclist">'+dedupeDocRows(rows).map(function(x){return doctorCardHTML(x[0],x[1])}).join('')+'</div>';var old=curCat;curCat=cat;if(cat==='boat')rows=rows.slice(1).sort(function(a,b){return ((b[2]||'').replace(/[^0-9]/g,'')?1:0)-((a[2]||'').replace(/[^0-9]/g,'')?1:0)});var h=rows.map(function(r){return cardHTML(r)}).join('');curCat=old;return (cat==='bus'||cat==='boat')?'<div class="busgrid">'+h+'</div>':h}
 function atozSec(icon,title,sub,inner){return '<div class="atozsec"><h2>'+icon+' '+title+'</h2>'+(sub?'<p class="ssub">'+sub+'</p>':'')+inner+'</div>'}
 function atozLink(onclick,title,small){return '<button onclick="'+onclick+'"><b>'+title+'</b><small>'+small+'</small></button>'}
 function renderAtoZ(){if(_atozDone)return;_atozDone=true;var h='';
@@ -1083,7 +1095,7 @@ function upaSecHTML(id,icon,title,rows,compact){
  if(!rows.length)body='<div class="card infocard"><p style="color:#6b7280">এই উপজেলার তথ্য শীঘ্রই যোগ হবে। জানা থাকলে নিচের “তথ্য যোগ করুন” বাটনে পাঠান।</p></div>';
  else if(compact)body=rows.map(function(r){var ph=(r[2]||'').replace(/[^0-9+]/g,'');return '<div class="edurow infocard"><div class="cardhead"><span class="bigic" style="background:#dbeafe">🎓</span><h3>'+esc(r[0])+'</h3></div>'+(r[1]?'<div class="inforows"><div class="inforow">'+esc(r[1])+'</div></div>':'')+(ph?'<a class="call bigcall" href="tel:'+ph+'">📞 কল করুন '+bn(r[2])+'</a>':'')+'</div>'}).join('');
  else if(id==='doctor'){body='<div class="doclist">'+dedupeDocRows(rows).map(function(x){return doctorCardHTML(x[0],x[1])}).join('')+'</div>'}
- else if(id==='bus'||id==='boat'){var _oc=curCat;curCat=id;body='<div class="busgrid">'+rows.map(function(r){return cardHTML(r)}).join('')+'</div>';curCat=_oc}
+ else if(id==='bus'||id==='boat'){var _oc=curCat;curCat=id;var _rows=id==='boat'?rows.slice().sort(function(a,b){return ((b[2]||'').replace(/[^0-9]/g,'')?1:0)-((a[2]||'').replace(/[^0-9]/g,'')?1:0)}):rows;body='<div class="busgrid">'+_rows.map(function(r){return cardHTML(r)}).join('')+'</div>';curCat=_oc}
  else body=rows.map(function(r){return personHTML(r[0],r[1]||'',r[2]||'','')+(r[3]?'<br><a class="call" style="background:#1877f2" href="'+r[3]+'" target="_blank" rel="noopener">👥 Facebook গ্রুপ</a>':'')}).join('');
  return '<div class="upasec" id="upa-'+id+'"><div class="card sechead"><h3><span class="sic">'+icon+'</span>'+title+'<span class="cnt2">'+bn(rows.length)+'টি</span></h3></div>'+body+'</div>'}
 var UPA_CUR=0,UPA_SECS=[];
@@ -1233,7 +1245,7 @@ function cardHTML(r,tag,red){if(typeof curCat!=='undefined'&&curCat==='doctor'&&
  var ic=ava?'':'<span class="bigic" style="background:'+(cat?cat[3]:'#dcfce7')+'">'+(cat?cat[2]:'📌')+'</span>';
  var lines=String(r[1]||'').split('\n').filter(function(x){return x.trim()});
  var body=lines.length?'<div class="inforows">'+lines.map(function(x){return '<div class="inforow">'+esc(x)+'</div>'}).join('')+'</div>':'';
- return '<div class="card infocard"><div class="cardhead">'+ava+ic+'<h3>'+esc(r[0])+(tag?'<span class="tag">'+tag+'</span>':'')+'</h3></div>'+body+(ph?'<a class="call bigcall'+(red?' red':'')+'" href="tel:'+ph+'">📞 কল করুন '+bn(r[2])+'</a>':'')+(r[3]?'<a class="call bigcall" style="background:#1877f2" href="'+r[3]+'" target="_blank" rel="noopener">👥 Facebook গ্রুপ</a>':'')+'</div>'}
+ return '<div class="card infocard"><div class="cardhead">'+ava+ic+'<h3>'+esc(r[0])+(tag?'<span class="tag">'+tag+'</span>':'')+'</h3></div>'+body+(ph?'<a class="call bigcall'+(red?' red':'')+'" href="tel:'+ph+'">📞 কল করুন '+bn(r[2])+'</a>':((curCat==='boat'||curCat==='bus')?'<span class="nophone">📞 নম্বর নেই — ঘাটে খোঁজ নিন</span>':''))+(r[3]?'<a class="call bigcall" style="background:#1877f2" href="'+r[3]+'" target="_blank" rel="noopener">👥 Facebook গ্রুপ</a>':'')+'</div>'}
 var _listIO=null;
 var DOCORDER=["মেডিসিন", "হৃদরোগ (কার্ডিওলজি)", "শিশু", "গাইনী ও প্রসূতি", "সার্জারি", "অর্থোপেডিক (হাড়)", "নাক-কান-গলা (ENT)", "চর্ম ও যৌন", "ডায়াবেটিস ও হরমোন", "নিউরো", "গ্যাস্ট্রো ও লিভার", "বক্ষব্যাধি", "ডেন্টাল", "অন্যান্য বিশেষজ্ঞ", "সরকারি ও সাধারণ চিকিৎসক"];
 var DOCSPEC={"ডাঃ মোঃ ইয়াসির হাসনাত": "মেডিসিন", "ডাঃ মাহমুদুল হাসান নাঈম": "মেডিসিন", "ডাঃ মানস কৃষ্ণ কুন্ডু": "মেডিসিন", "ডাঃ সিয়াম আহসান": "মেডিসিন", "ডাঃ মোঃ সাইফুল ইসলাম": "মেডিসিন", "ডাঃ মোঃ মোস্তাফিজুর রহমান": "মেডিসিন", "Dr. Md. Joynal Abedin": "মেডিসিন", "ডা. মোহাম্মদ মাজেদুল ইসলাম, নলছিটি": "মেডিসিন", "ডাঃ প্রজ্ঞা পারমিতা": "মেডিসিন", "Dr. S. W. Faisal Ahmed": "মেডিসিন", "ডাঃ তন্ময় দে": "মেডিসিন", "Dr. Tanmoy Mondal": "মেডিসিন", "ডা. Alhaj Dr. Md. Jafor Ali Khan": "মেডিসিন", "ডাঃ এ বি এম ইমাম হোসেন (জুয়েল)": "হৃদরোগ (কার্ডিওলজি)", "ডাঃ মোঃ হাবিবুর রহমান": "হৃদরোগ (কার্ডিওলজি)", "Dr. Gopal Shil": "হৃদরোগ (কার্ডিওলজি)", "Dr. Kabirul Islam (Reza)": "হৃদরোগ (কার্ডিওলজি)", "ডাঃ মোঃ শিহাব উদ্দিন (শিহাব রানা)": "শিশু", "ডাঃ মোঃ জোয়াহের আলী": "শিশু", "প্রফেসর ডাঃ অসীম কুমার সাহা": "শিশু", "ডাঃ শোয়েব এইচ খান (Dr. Shoyeb H Khan)": "শিশু", "Dr. H. M. Zahirul Islam": "শিশু", "Dr. Md. Munibur Rahman": "শিশু", "Dr. Kazi Lokman Hosen Palash": "শিশু", "Dr. Md. Monirul Islam": "শিশু", "Dr. Abdul Kader Tamal": "শিশু", "ডাঃ মোঃ আমির হোসাইন": "গাইনী ও প্রসূতি", "ডাঃ মোঃ মাহমুদ হাসান": "গাইনী ও প্রসূতি", "ডাঃ খুরশীদ জাহান": "গাইনী ও প্রসূতি", "ডাঃ মনি রানী দাস": "গাইনী ও প্রসূতি", "ডাঃ আশরাফি নাজনীন (আইভী)": "গাইনী ও প্রসূতি", "Dr. Mrinal Kanti Banerjee": "গাইনী ও প্রসূতি", "Dr. Runa Laila": "গাইনী ও প্রসূতি", "Dr. Sabrina Islam": "গাইনী ও প্রসূতি", "Dr. Sadia Afroz": "গাইনী ও প্রসূতি", "ডাঃ তৌহিদা আক্তার তপু": "গাইনী ও প্রসূতি", "ডা. শামীমা নাজমিন অপু, নলছিটি": "গাইনী ও প্রসূতি", "ডা. সুরাইয়া ইয়াসমিন": "গাইনী ও প্রসূতি", "ডাঃ মসিউর রহমান": "গাইনী ও প্রসূতি", "ডাঃ মেহেরীন": "গাইনী ও প্রসূতি", "ডাঃ বৈশাখী বড়াল": "গাইনী ও প্রসূতি", "Dr. Farzana Alam Eani": "গাইনী ও প্রসূতি", "Dr. Ayesha Islam": "গাইনী ও প্রসূতি", "ডাঃ মোঃ আনোয়ার হোসাইন": "সার্জারি", "ডাঃ এম.এস রহমান (সুমন)": "সার্জারি", "Dr. Mohammad Rezaul Hossain": "সার্জারি", "Dr. Md. Fazle Rabbi Khan": "সার্জারি", "Dr. Md. Ferdous Raihan": "অর্থোপেডিক (হাড়)", "Dr. Anupam Sikdar": "অর্থোপেডিক (হাড়)", "ডা. ইমাম আল আজম, নলছিটি": "অর্থোপেডিক (হাড়)", "ডা. এম আর চৌধুরী, রাজাপুর": "অর্থোপেডিক (হাড়)", "ডাঃ গৌতম সাহা": "অর্থোপেডিক (হাড়)", "ডাঃ মোঃ ইউসুফ হোসেন": "অর্থোপেডিক (হাড়)", "Dr. Md. Mainul Islam": "অর্থোপেডিক (হাড়)", "Dr. Munal Edbar": "অর্থোপেডিক (হাড়)", "ডাঃ আলী আহমেদ": "নাক-কান-গলা (ENT)", "ডাঃ শামসুদ্দোহা শামস": "নাক-কান-গলা (ENT)", "ডাঃ মোঃ অলিউল্লাহ": "চর্ম ও যৌন", "ডাঃ মোসাঃ সাবিহা জান্নাত": "চর্ম ও যৌন", "ডাঃ সুমাইয়া সুলতানা": "চর্ম ও যৌন", "Dr. Hafez Dr. Rafiqul Islam": "চর্ম ও যৌন", "ডাঃ অমিতাভ কুমার": "ডায়াবেটিস ও হরমোন", "ডাঃ তন্ময় চক্রবর্তী": "ডায়াবেটিস ও হরমোন", "Dr. Imran Khan": "ডায়াবেটিস ও হরমোন", "Dr. Md. Abual Hassan": "ডায়াবেটিস ও হরমোন", "Dr. Md. Rafi Uddin Raihan": "ডায়াবেটিস ও হরমোন", "Prof. Dr. Khan Shakeel Ahmed": "ডায়াবেটিস ও হরমোন", "Dr. Sheikh Jalish Mahmud (রাতুল)": "নিউরো", "Dr. Md. Sourav Reza": "নিউরো", "Dr. S. M. Monir Hossain Reza": "নিউরো", "Dr. Md. Ziaul Haque Tipu": "নিউরো", "Dr. Md. Tajul Islam Toukir": "নিউরো", "Dr. Uttam Kumar Roy": "গ্যাস্ট্রো ও লিভার", "ডা. গোলাম মুস্তাফা, রাজাপুর": "গ্যাস্ট্রো ও লিভার", "Dr. Subrata Pal": "গ্যাস্ট্রো ও লিভার", "Dr. Titop Kumar Bala": "বক্ষব্যাধি", "ডা. রিতু রুমান": "ডেন্টাল", "ডাঃ মুঃ হাফীজুর রহমান": "অন্যান্য বিশেষজ্ঞ", "ডাঃ নাজমুন নাহার (কনা)": "অন্যান্য বিশেষজ্ঞ", "Dr. Manas Majumder": "অন্যান্য বিশেষজ্ঞ", "ডা. মোঃ হাসিবুল হোসাইন": "অন্যান্য বিশেষজ্ঞ", "Dr. Md. Fayzul Islam Rana": "অন্যান্য বিশেষজ্ঞ", "ডা. ফয়সাল আহমেদ ভূঁইয়া": "সরকারি ও সাধারণ চিকিৎসক", "ডা. মাহফুজা আক্তার অংকন": "সরকারি ও সাধারণ চিকিৎসক", "ডাঃ মোহাম্মদ হুমায়ূন কবীর": "সরকারি ও সাধারণ চিকিৎসক", "ডা. তাপস কুমার তালুকদার, কাঠালিয়া": "সরকারি ও সাধারণ চিকিৎসক", "ডা. রিফাত আহমেদ": "সরকারি ও সাধারণ চিকিৎসক", "ডা. মোঃ জাবির হাসান দিপু": "সরকারি ও সাধারণ চিকিৎসক", "ডা. সুলতানা সোনিয়া": "সরকারি ও সাধারণ চিকিৎসক", "ডা: শিউলি পারভীন": "সরকারি ও সাধারণ চিকিৎসক", "ডা. মোঃ আবুল খায়ের মাহমুদ": "সরকারি ও সাধারণ চিকিৎসক", "ডাঃ মেহজাবিন ফারহানা নিশা": "সরকারি ও সাধারণ চিকিৎসক", "ডা. মোঃ সিফাত আমিন": "সরকারি ও সাধারণ চিকিৎসক", "ডা. মোসা. আশা ইসলাম মীম": "সরকারি ও সাধারণ চিকিৎসক", "ডা. মোঃ আরিফুল ইসলাম": "সরকারি ও সাধারণ চিকিৎসক", "ডা. মোঃ আরিফ আহমেদ ঋতু": "সরকারি ও সাধারণ চিকিৎসক", "ডা. মোঃ খালিদ হোসেন": "সরকারি ও সাধারণ চিকিৎসক", "ডা. মোঃ সাইদুল ইসলাম": "সরকারি ও সাধারণ চিকিৎসক", "ডা. অর্নব সম্রাট অংশু": "সরকারি ও সাধারণ চিকিৎসক", "Dr. Md. Abdullah Al Imran": "সরকারি ও সাধারণ চিকিৎসক", "Dr. Md. Samshul Islam": "সরকারি ও সাধারণ চিকিৎসক"};
@@ -1383,6 +1395,7 @@ function renderList(){var q=($('dq').value||'').trim().toLowerCase();
  }
  var boatNotice=null;
  if(curCat==='boat'&&!q&&rows.length>1&&rows[0][0][0].indexOf('সারসংক্ষেপ')>-1){boatNotice=rows[0][0];rows=rows.slice(1)}
+ if(curCat==='boat')rows=rows.slice().sort(function(a,b){return ((b[0][2]||'').replace(/[^0-9]/g,'')?1:0)-((a[0][2]||'').replace(/[^0-9]/g,'')?1:0)});
  if(!rows.length){box.innerHTML='<div class="empty"><div class="e">🌿</div><h3>তথ্য শীঘ্রই যোগ হবে</h3><p>এই বিভাগে এখনো তথ্য যোগ হয়নি।<br>আপনার তথ্য থাকলে পোস্ট করুন — সবাই উপকৃত হবে।</p><button class="btn" onclick="presetPost()">📝 তথ্য যোগ করুন</button></div>';return}
  var head='';
  if(curCat==='ambulance')head='<div class="card" style="background:#fef2f2"><h3>🚑 অ্যাম্বুলেন্স সার্ভিস</h3><p>জরুরি প্রয়োজনে সরাসরি কল করুন। জাতীয় জরুরি সেবা ৯৯৯ ফ্রি।</p></div>';
@@ -1756,7 +1769,7 @@ function renderContributors(){
 }
 renderContributors();
 renderHome();renderSvc();renderUpa();if(location.hash&&location.hash.length>2)applyRoute();
-if(!/AmaderJhalokatiApp/.test(navigator.userAgent)&&'serviceWorker' in navigator){navigator.serviceWorker.register('sw.js?v=68',{updateViaCache:'none'}).then(function(r){try{r.update()}catch(e){}setInterval(function(){try{r.update()}catch(e){}},60000);document.addEventListener('visibilitychange',function(){if(!document.hidden){try{r.update()}catch(e){}}})}).catch(function(){});
+if(!/AmaderJhalokatiApp/.test(navigator.userAgent)&&'serviceWorker' in navigator){navigator.serviceWorker.register('sw.js?v=69',{updateViaCache:'none'}).then(function(r){try{r.update()}catch(e){}setInterval(function(){try{r.update()}catch(e){}},60000);document.addEventListener('visibilitychange',function(){if(!document.hidden){try{r.update()}catch(e){}}})}).catch(function(){});
 if('serviceWorker' in navigator){var _swReloaded=false;navigator.serviceWorker.addEventListener('controllerchange',function(){if(_swReloaded)return;_swReloaded=true;try{if(sessionStorage.getItem('aj-sw53'))return;sessionStorage.setItem('aj-sw53','1')}catch(e){}location.reload()})}}
 
 /* PRESS ANIMATION FIX v3: visible press + delayed navigation */
@@ -2025,7 +2038,7 @@ function aiSend(e){e.preventDefault();if(AI_WANT)aiMicStop();var v=$('aiq').valu
   else el.insertBefore(prev,el.firstChild);
   var btn=document.createElement('button');btn.type='button';btn.className='expand-toggle';
   btn.innerHTML='👆 সম্পূর্ণ তথ্য দেখুন <span>▼</span>';
-  var call=el.querySelector(':scope > .bigcall, :scope > .serialbar');
+  var call=el.querySelector(':scope > .bigcall, :scope > .serialbar, :scope > .nophone');
   if(call)el.insertBefore(btn,call);else el.appendChild(btn);
   function toggle(){
    var open=el.classList.toggle('expanded');
