@@ -666,6 +666,13 @@ section h2{margin-left:14px;margin-right:14px}
 .busgrid>.card{height:auto!important;padding:13px 12px!important}
 .busgrid>.card.expanded{grid-column:1/-1}
 .busgrid .card-preview{-webkit-line-clamp:2}
+/* Launch: summary as notice board on top, rest 2-col like bus (2026-12-14) */
+.launchnotice{margin:2px 14px 14px;background:linear-gradient(160deg,#fffbeb,#ecfdf5);border:2px solid #f59e0b;border-radius:22px;padding:15px 16px 13px;box-shadow:0 12px 28px rgba(245,158,11,.20),inset 0 0 0 1px #fff}
+.launchnotice .ln-head{display:flex;align-items:center;justify-content:space-between;gap:8px;background:linear-gradient(90deg,#b45309,#059669);color:#fff;font-weight:800;font-size:15px;border-radius:12px;padding:7px 12px;margin-bottom:11px}
+.launchnotice .ln-head span{font-size:12.5px;font-weight:700;background:rgba(255,255,255,.22);border-radius:999px;padding:2px 10px;white-space:nowrap}
+.launchnotice h3{margin:0 0 7px;font-size:18px;line-height:1.4;color:#064e3b}
+.launchnotice p{margin:0;font-size:14.5px;line-height:1.65;color:#374151}
+@media(min-width:900px){.launchnotice{max-width:1072px;margin-left:auto;margin-right:auto}}
 /* doctor compact */
 .doccard.compact-card{padding:14px 14px 0!important}
 .doccard.compact-card .dochead{gap:11px}
@@ -1076,7 +1083,7 @@ function upaSecHTML(id,icon,title,rows,compact){
  if(!rows.length)body='<div class="card infocard"><p style="color:#6b7280">এই উপজেলার তথ্য শীঘ্রই যোগ হবে। জানা থাকলে নিচের “তথ্য যোগ করুন” বাটনে পাঠান।</p></div>';
  else if(compact)body=rows.map(function(r){var ph=(r[2]||'').replace(/[^0-9+]/g,'');return '<div class="edurow infocard"><div class="cardhead"><span class="bigic" style="background:#dbeafe">🎓</span><h3>'+esc(r[0])+'</h3></div>'+(r[1]?'<div class="inforows"><div class="inforow">'+esc(r[1])+'</div></div>':'')+(ph?'<a class="call bigcall" href="tel:'+ph+'">📞 কল করুন '+bn(r[2])+'</a>':'')+'</div>'}).join('');
  else if(id==='doctor'){body='<div class="doclist">'+dedupeDocRows(rows).map(function(x){return doctorCardHTML(x[0],x[1])}).join('')+'</div>'}
- else if(id==='bus'){var _oc=curCat;curCat='bus';body='<div class="busgrid">'+rows.map(function(r){return cardHTML(r)}).join('')+'</div>';curCat=_oc}
+ else if(id==='bus'||id==='boat'){var _oc=curCat;curCat=id;body='<div class="busgrid">'+rows.map(function(r){return cardHTML(r)}).join('')+'</div>';curCat=_oc}
  else body=rows.map(function(r){return personHTML(r[0],r[1]||'',r[2]||'','')+(r[3]?'<br><a class="call" style="background:#1877f2" href="'+r[3]+'" target="_blank" rel="noopener">👥 Facebook গ্রুপ</a>':'')}).join('');
  return '<div class="upasec" id="upa-'+id+'"><div class="card sechead"><h3><span class="sic">'+icon+'</span>'+title+'<span class="cnt2">'+bn(rows.length)+'টি</span></h3></div>'+body+'</div>'}
 var UPA_CUR=0,UPA_SECS=[];
@@ -1374,14 +1381,17 @@ function renderList(){var q=($('dq').value||'').trim().toLowerCase();
    if(!q&&docTab)rows=rows.filter(function(x){return DOCSPEC[x[0][0]]===docTab});
    renderDoctors(q,rows);return;
  }
+ var boatNotice=null;
+ if(curCat==='boat'&&!q&&rows.length>1&&rows[0][0][0].indexOf('সারসংক্ষেপ')>-1){boatNotice=rows[0][0];rows=rows.slice(1)}
  if(!rows.length){box.innerHTML='<div class="empty"><div class="e">🌿</div><h3>তথ্য শীঘ্রই যোগ হবে</h3><p>এই বিভাগে এখনো তথ্য যোগ হয়নি।<br>আপনার তথ্য থাকলে পোস্ট করুন — সবাই উপকৃত হবে।</p><button class="btn" onclick="presetPost()">📝 তথ্য যোগ করুন</button></div>';return}
  var head='';
  if(curCat==='ambulance')head='<div class="card" style="background:#fef2f2"><h3>🚑 অ্যাম্বুলেন্স সার্ভিস</h3><p>জরুরি প্রয়োজনে সরাসরি কল করুন। জাতীয় জরুরি সেবা ৯৯৯ ফ্রি।</p></div>';
  if(curCat==='pharmacy')head='<div class="card" style="background:#f0fdfa"><h3>💊 ফার্মেসি সমূহ ('+bn(rows.length)+'টি)</h3><p>🌙 রাতে খোলা ফার্মেসি সবার আগে। যেখানে ডাক্তার বসেন, কার্ডে 👨‍⚕️ দিয়ে লেখা আছে।</p></div>';
   if(curCat==='parlour')head='<div class="card" style="background:#fdf4ff"><h3>💇 পার্লার ও সেলুন ('+bn(rows.length)+'টি)</h3><p>⭐ চেইন ব্র্যান্ড ও পরিচিত পার্লার সবার আগে। মহিলাদের পার্লার ও জেন্টস সেলুন একসাথে।</p></div>'; if(curCat==='diagnostic')head='<div class="card" style="background:#f5f3ff"><h3>🔬 ডায়াগনস্টিক সেন্টার ('+bn(rows.length)+'টি)</h3><p>শুধু নামসহ আসল ডায়াগনস্টিক সেন্টার রাখা হয়েছে। ফার্মেসি/হোমিও এখানে নেই। যাওয়ার আগে ফোনে সিরিয়াল নিশ্চিত করুন।</p></div>';
+ if(boatNotice)head='<div class="launchnotice" role="note"><div class="ln-head">📌 নোটিশ বোর্ড<span>🚢 লঞ্চ সময়সূচি</span></div><h3>'+esc(boatNotice[0])+'</h3><p>'+esc(boatNotice[1])+'</p></div>';
  var lastGroup='';
  function rowHTML(x){return cardHTML(x[0],x[1])}
- var CH=40,idx=0,isBus=(curCat==='bus');
+ var CH=40,idx=0,isBus=(curCat==='bus'||curCat==='boat');
  box.innerHTML=head+(isBus?'<div class="busgrid" id="busgrid">':'')+rows.slice(0,CH).map(rowHTML).join('')+(isBus?'</div>':'');
  idx=CH;
  if(idx>=rows.length)return;
@@ -1746,7 +1756,7 @@ function renderContributors(){
 }
 renderContributors();
 renderHome();renderSvc();renderUpa();if(location.hash&&location.hash.length>2)applyRoute();
-if(!/AmaderJhalokatiApp/.test(navigator.userAgent)&&'serviceWorker' in navigator){navigator.serviceWorker.register('sw.js?v=67',{updateViaCache:'none'}).then(function(r){try{r.update()}catch(e){}setInterval(function(){try{r.update()}catch(e){}},60000);document.addEventListener('visibilitychange',function(){if(!document.hidden){try{r.update()}catch(e){}}})}).catch(function(){});
+if(!/AmaderJhalokatiApp/.test(navigator.userAgent)&&'serviceWorker' in navigator){navigator.serviceWorker.register('sw.js?v=68',{updateViaCache:'none'}).then(function(r){try{r.update()}catch(e){}setInterval(function(){try{r.update()}catch(e){}},60000);document.addEventListener('visibilitychange',function(){if(!document.hidden){try{r.update()}catch(e){}}})}).catch(function(){});
 if('serviceWorker' in navigator){var _swReloaded=false;navigator.serviceWorker.addEventListener('controllerchange',function(){if(_swReloaded)return;_swReloaded=true;try{if(sessionStorage.getItem('aj-sw53'))return;sessionStorage.setItem('aj-sw53','1')}catch(e){}location.reload()})}}
 
 /* PRESS ANIMATION FIX v3: visible press + delayed navigation */
