@@ -784,7 +784,7 @@ details.admincard .adminbody{padding-bottom:12px}
 header{min-height:62px}
 #splash img{width:min(94vw,540px)}
 @media(max-width:480px){header{gap:5px;padding:8px 8px;min-height:60px}.biglogo .lg-ic{font-size:30px}.biglogo .lg-tx{font-size:24px}.vidbtn{font-size:12px;padding:7px 9px}.icbtn{width:32px;height:32px;font-size:17px}.burger{width:40px;height:40px}}
-@media(max-width:400px){.biglogo .lg-tx{font-size:22px}.biglogo .lg-ic{font-size:27px}header .icbtn:first-of-type{display:none}}
+@media(max-width:400px){.biglogo .lg-tx{font-size:22px}.biglogo .lg-ic{font-size:27px}header .srchic{display:none}}
 @media(max-width:360px){.biglogo .lg-tx{font-size:20px}.vidbtn{font-size:11px;padding:6px 7px}}
 </style><!-- Search Console: replace PASTE_GOOGLE_CODE with the code from Google Search Console > HTML tag method, then remove comment markers:
 <meta name="msvalidate.01" content="PASTE_BING_CODE">
@@ -800,7 +800,7 @@ header{min-height:62px}
  </button>
  <button class="vidbtn" onclick="openVideo()" aria-label="ঝালকাঠি ডকুমেন্টারি ভিডিও দেখুন">🎬 ভিডিও</button>
   <div class="sp"></div>
- <button class="icbtn" onclick="openSearch()" aria-label="খুঁজুন">🔍</button>
+ <button class="icbtn srchic" onclick="openSearch()" aria-label="খুঁজুন">🔍</button>
  <button class="icbtn" onclick="show('notice')" aria-label="নোটিশ">🔔<span class="dot"></span></button>
  <button class="burger" onclick="drawer(true)" aria-label="মেনু">☰</button>
 </header>
@@ -1965,7 +1965,7 @@ function renderContributors(){
 }
 renderContributors();
 renderHome();renderSvc();renderUpa();if(location.hash&&location.hash.length>2)applyRoute();
-if(!/AmaderJhalokatiApp/.test(navigator.userAgent)&&'serviceWorker' in navigator){navigator.serviceWorker.register('sw.js?v=82',{updateViaCache:'none'}).then(function(r){try{r.update()}catch(e){}setInterval(function(){try{r.update()}catch(e){}},60000);document.addEventListener('visibilitychange',function(){if(!document.hidden){try{r.update()}catch(e){}}})}).catch(function(){});
+if(!/AmaderJhalokatiApp/.test(navigator.userAgent)&&'serviceWorker' in navigator){navigator.serviceWorker.register('sw.js?v=83',{updateViaCache:'none'}).then(function(r){try{r.update()}catch(e){}setInterval(function(){try{r.update()}catch(e){}},60000);document.addEventListener('visibilitychange',function(){if(!document.hidden){try{r.update()}catch(e){}}})}).catch(function(){});
 if('serviceWorker' in navigator){var _swReloaded=false;navigator.serviceWorker.addEventListener('controllerchange',function(){if(_swReloaded)return;_swReloaded=true;try{if(sessionStorage.getItem('aj-sw53'))return;sessionStorage.setItem('aj-sw53','1')}catch(e){}location.reload()})}}
 
 /* PRESS ANIMATION FIX v3: visible press + delayed navigation */
