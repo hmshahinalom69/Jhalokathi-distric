@@ -1,1 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#059669"/><stop offset="1" stop-color="#064e3b"/></linearGradient></defs><rect width="192" height="192" rx="42" fill="url(#g)"/><text x="96" y="132" text-anchor="middle" font-family="'Hind Siliguri','Noto Sans Bengali',sans-serif" font-size="104" font-weight="700" fill="#ffffff">ঝ</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 180" role="img" aria-label="আমাদের ঝালকাঠি">
+<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4ade80"/><stop offset="1" stop-color="#059669"/></linearGradient></defs>
+<path d="M78 54C60 30 38 24 20 33c8 20 32 30 58 21Z" fill="#16a34a"/>
+<path d="M84 52c8-24 28-34 46-29-3 21-22 33-46 29Z" fill="#22c55e"/>
+<path d="M79 62c0-10 2-18 7-25" fill="none" stroke="#065f46" stroke-width="6" stroke-linecap="round"/>
+<circle cx="78" cy="108" r="47" fill="url(#g)"/>
+<path d="M52 72c-8 22-8 50 2 72M104 72c8 22 8 50-2 72" fill="none" stroke="#ffffff" stroke-opacity=".35" stroke-width="5" stroke-linecap="round"/>
+<ellipse cx="58" cy="88" rx="13" ry="20" fill="#ffffff" opacity=".28" transform="rotate(-18 58 88)"/>
+<text x="146" y="116" font-family="'Baloo Da 2','Hind Siliguri','Noto Sans Bengali',sans-serif" font-size="78" font-weight="800"><tspan fill="#047857">আমাদের</tspan><tspan fill="#dc2626"> ঝালকাঠি</tspan></text>
+<path d="M150 146q34-13 68 0t68 0 68 0 68 0 68 0 68 0 68 0 68 0" fill="none" stroke="#059669" stroke-opacity=".45" stroke-width="6" stroke-linecap="round"/>
+</svg>
