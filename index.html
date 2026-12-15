@@ -1784,6 +1784,11 @@ document.addEventListener('visibilitychange',function(){if(!document.hidden)load
 /* GOV NOTICE BOARD — live fetch gov notice pages via CORS proxy, fallback researched notices */
 var FALLBACK_NOTICES=[
  {id:'dr-shoaib-chamber-closed-2026-12-19',expires:'2026-12-19',tag:'স্বাস্থ্য',cls:'health',cat:'স্বাস্থ্য',title:'জরুরি বিজ্ঞপ্তি: ডা. শোয়েব এইচ খান বিদেশে থাকায় ১৮ ডিসেম্বর পর্যন্ত সকল চেম্বার বন্ধ — ১৯ ডিসেম্বর শনিবার থেকে আবার রোগী দেখা শুরু',src:'ডা. শোয়েব এইচ খান মাতৃ ও শিশু পরিচর্যা কেন্দ্র',date:'১৩ ডিসেম্বর ২০২৬',url:'https://hmshahinalom69.github.io/Jhalokathi-distric/doctor/'},
+ {tag:'ভর্তি',cls:'adm',cat:'ভর্তি',title:'আজ ১৫ ডিসেম্বর বিকেল ৩টায় সরকারি স্কুলে ১ম শ্রেণির ডিজিটাল লটারি — ফল দেখুন gsa.teletalk.com.bd-তে (ইউজার আইডি ও পাসওয়ার্ড দিয়ে)',src:'শিক্ষা মন্ত্রণালয়',date:'১৪ ডিসেম্বর ২০২৬',url:'https://gsa.teletalk.com.bd'},
+ {tag:'চাকরি',cls:'job',cat:'চাকরি',title:'এলজিইডিতে (LGED) ২৬৩ পদে নিয়োগ — আবেদন শুরু আজ ১৫ ডিসেম্বর, শেষ তারিখ ১৪ জানুয়ারি ২০২৭ বিকেল ৫টা',src:'স্থানীয় সরকার প্রকৌশল অধিদপ্তর',date:'১৫ ডিসেম্বর ২০২৬',url:'https://lged.teletalk.com.bd'},
+ {tag:'চাকরি',cls:'job',cat:'চাকরি',title:'সাধারণ বীমা করপোরেশনে ১৯৯ পদে নিয়োগ (সব জেলা) — আবেদন শুরু আজ ১৫ ডিসেম্বর, শেষ তারিখ ৫ জানুয়ারি ২০২৭',src:'সাধারণ বীমা করপোরেশন',date:'১৫ ডিসেম্বর ২০২৬',url:'https://sbc.teletalk.com.bd'},
+ {tag:'চাকরি',cls:'job',cat:'চাকরি',title:'বিটাকে ৬৯ পদে নিয়োগ — আবেদন শুরু আজ ১৫ ডিসেম্বর, শেষ তারিখ ১৪ জানুয়ারি ২০২৭ বিকেল ৫টা',src:'বাংলাদেশ শিল্প কারিগরি সহায়তা কেন্দ্র (বিটাক)',date:'১৫ ডিসেম্বর ২০২৬',url:'https://bitac.teletalk.com.bd'},
+ {tag:'চাকরি',cls:'job',cat:'চাকরি',title:'বিআইডব্লিউটিএতে (BIWTA) ১৩৮ পদে নিয়োগ — আবেদন শুরু ২২ ডিসেম্বর, শেষ তারিখ ২০ জানুয়ারি ২০২৭ বিকেল ৫টা',src:'বাংলাদেশ অভ্যন্তরীণ নৌপরিবহন কর্তৃপক্ষ',date:'১৪ ডিসেম্বর ২০২৬',url:'https://biwta.teletalk.com.bd'},
  {tag:'চাকরি',cls:'job',cat:'চাকরি',title:'ভূমি মন্ত্রণালয়ে সার্ভেয়ার পদে ৩০২ জন নিয়োগ — আবেদন শুরু ১৩ ডিসেম্বর, শেষ তারিখ ১২ জানুয়ারি ২০২৭',src:'ভূমি মন্ত্রণালয়',date:'১৩ ডিসেম্বর ২০২৬',url:'https://minlandir.teletalk.com.bd'},
  {tag:'চাকরি',cls:'job',cat:'চাকরি',title:'বাংলাদেশ ধান গবেষণা ইনস্টিটিউটে (ব্রি) ৪৮ পদে নিয়োগ — শেষ তারিখ ১১ জানুয়ারি ২০২৭',src:'ধান গবেষণা ইনস্টিটিউট',date:'১২ ডিসেম্বর ২০২৬',url:'https://brri.teletalk.com.bd'},
  {tag:'সরকারি',cls:'gov',cat:'সরকারি',title:'ঝালকাঠিতে জাতীয় সাংস্কৃতিক উৎসব ও সম্প্রীতির মেলা চলছে — জেলা প্রশাসন শিশু পার্কে ২৭ ডিসেম্বর পর্যন্ত',src:'জেলা প্রশাসন, ঝালকাঠি',date:'১২ ডিসেম্বর ২০২৬',url:'https://samajerdorpon.com/2026/12/12/%e0%a6%9d%e0%a6%be%e0%a6%b2%e0%a6%95%e0%a6%be%e0%a6%a0%e0%a6%bf%e0%a6%a4%e0%a7%87-%e0%a6%9c%e0%a6%be%e0%a6%a4%e0%a7%80%e0%a7%9f-%e0%a6%b8%e0%a6%82%e0%a6%b8%e0%a7%8d%e0%a6%95%e0%a7%83%e0%a6%a4/'},
@@ -1798,17 +1803,13 @@ var FALLBACK_NOTICES=[
  {tag:'কাঠালিয়া',title:'আগ্নেয়াস্ত্র লাইসেন্স নবায়ন সংক্রান্ত',src:'কাঠালিয়া উপজেলা',date:'২৫-১১-২০২৬',url:'https://kathalia.jhalakathi.gov.bd/pages/notices'},
  {tag:'শিক্ষা',cls:'edu',title:'গ্রেডেশন তালিকা',src:'উপজেলা শিক্ষা অফিস, নলছিটি',date:'২৫-১১-২০২৬',url:'https://deo.nalchity.jhalakathi.gov.bd/pages/notices'},
  {tag:'শিক্ষা',cls:'edu',title:'বার্ষিক পরীক্ষা রুটিন 2026',src:'উপজেলা শিক্ষা অফিস, নলছিটি',date:'২৩-১১-২০২৬',url:'https://deo.nalchity.jhalakathi.gov.bd/pages/notices'},
- {tag:'ডাকঘর',title:'সঞ্চয়পত্র কিনতে প্রয়োজনীয় কাগজপত্র',src:'ঝালকাঠি প্রধান ডাকঘর',date:'২২-১১-২০২৬',url:'https://post.jhalakathi.gov.bd/pages/notices'},
- {tag:'বিদ্যুৎ',title:'জীপ/পিকআপ গাড়ীর টিউবলেস টায়ার ক্রয়ের দরপত্র',src:'ঝালকাঠি পল্লী বিদ্যুৎ সমিতি',date:'১০-১১-২০২৬',url:'https://pbs.jhalakathi.gov.bd/pages/notices'},
  {tag:'সদর',title:'যুবকল্যাণ তহবিল হতে অনুদান বিজ্ঞপ্তি -২০২৬',src:'ঝালকাঠি সদর উপজেলা',date:'১৫-১১-২০২৬',url:'https://sadar.jhalakathi.gov.bd/'},
  {tag:'সদর',title:'ইয়্যুথ ভলান্টিয়ার অ্যাওয়ার্ড ২০২৭',src:'ঝালকাঠি সদর উপজেলা',date:'১৫-১১-২০২৬',url:'https://sadar.jhalakathi.gov.bd/'},
  {tag:'নলছিটি',title:'জুলাই যোদ্ধা হিসেবে গেজেটভুক্ত হননি এমন ব্যক্তির নাম তালিকাভুক্তির জন্য আবেদন আহবান সংক্রান্ত গণবিজ্ঞপ্তি',src:'নলছিটি উপজেলা',date:'১১-১১-২০২৬',url:'https://nalchity.jhalakathi.gov.bd/pages/notices'},
  {tag:'চাকরি',cls:'job',title:'সরকারিভাবে শূন্য অভিবাসন ব্যয়ে মালয়েশিয়ায় দক্ষ কর্মী নিয়োগ বিজ্ঞপ্তি',src:'জেলা প্রশাসন, ঝালকাঠি',date:'১২-১১-২০২৬',url:'https://jhalakathi.gov.bd/pages/notices'},
  {tag:'কাঠালিয়া',title:'শূন্য অভিবাসন ব্যয়ে মালয়েশিয়ায় DHL Supply Chain কোম্পানিতে কর্মী নিয়োগ বিজ্ঞপ্তি',src:'কাঠালিয়া উপজেলা',date:'১৭-১১-২০২৬',url:'https://kathalia.jhalakathi.gov.bd/pages/notices'},
- {tag:'জেলা',title:'প্রবাসী কর্মীর সন্তানদের শিক্ষাবৃত্তির আবেদনের বিজ্ঞপ্তি',src:'জেলা প্রশাসন, ঝালকাঠি',date:'২৬-১০-২০২৬',url:'https://jhalakathi.gov.bd/pages/notices'},
  {tag:'চাকরি',cls:'job',title:'দুর্নীতি দমন কমিশনে (দুদক) ১৫৯ পদে নিয়োগ — আবেদনের শেষ তারিখ ৩১ ডিসেম্বর ২০২৬',src:'সরকারি চাকরি',date:'ডিসেম্বর ২০২৬',url:'https://bdgovernmentjobs.com/deadline/'},
  {tag:'চাকরি',cls:'job',title:'প্রধানমন্ত্রীর কার্যালয়ের অধীন অধিদপ্তরে ৭৪৬ পদে নিয়োগ — শেষ তারিখ ২৩ ডিসেম্বর ২০২৬',src:'সরকারি চাকরি',date:'ডিসেম্বর ২০২৬',url:'https://bdgovernmentjobs.com/deadline/'},
- {tag:'বিদ্যুৎ',title:'আইন উপদেষ্টা (চুক্তিভিত্তিক) পদে নিয়োগ বিজ্ঞপ্তি',src:'ঝালকাঠি পল্লী বিদ্যুৎ সমিতি',date:'১১-১০-২০২৬',url:'https://pbs.jhalakathi.gov.bd/pages/notices'}
 ];
 var GN_SOURCES=[
  {tag:'জেলা',src:'জেলা প্রশাসন, ঝালকাঠি',url:'https://jhalakathi.gov.bd/pages/notices'},
@@ -1939,7 +1940,7 @@ function renderContributors(){
 }
 renderContributors();
 renderHome();renderSvc();renderUpa();if(location.hash&&location.hash.length>2)applyRoute();
-if(!/AmaderJhalokatiApp/.test(navigator.userAgent)&&'serviceWorker' in navigator){navigator.serviceWorker.register('sw.js?v=75',{updateViaCache:'none'}).then(function(r){try{r.update()}catch(e){}setInterval(function(){try{r.update()}catch(e){}},60000);document.addEventListener('visibilitychange',function(){if(!document.hidden){try{r.update()}catch(e){}}})}).catch(function(){});
+if(!/AmaderJhalokatiApp/.test(navigator.userAgent)&&'serviceWorker' in navigator){navigator.serviceWorker.register('sw.js?v=76',{updateViaCache:'none'}).then(function(r){try{r.update()}catch(e){}setInterval(function(){try{r.update()}catch(e){}},60000);document.addEventListener('visibilitychange',function(){if(!document.hidden){try{r.update()}catch(e){}}})}).catch(function(){});
 if('serviceWorker' in navigator){var _swReloaded=false;navigator.serviceWorker.addEventListener('controllerchange',function(){if(_swReloaded)return;_swReloaded=true;try{if(sessionStorage.getItem('aj-sw53'))return;sessionStorage.setItem('aj-sw53','1')}catch(e){}location.reload()})}}
 
 /* PRESS ANIMATION FIX v3: visible press + delayed navigation */
