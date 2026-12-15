@@ -55,9 +55,9 @@ header{position:sticky;top:0;z-index:60;background:#fff;display:flex;align-items
 .searchbox input{flex:1;border:0;outline:0;font-family:inherit;font-size:16.5px;min-width:0;color:#111}
 .searchbox button{background:#047857;color:#fff;border:0;border-radius:12px;padding:11px 18px;font-size:16px;font-weight:600}
 .chips{margin-top:14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;position:relative;z-index:1;font-size:15px}
-.chips button{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:999px;padding:5px 14px;font-size:15px}
+.chips button{cursor:pointer;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:999px;padding:5px 14px;font-size:15px}
 .stats{margin-top:22px;display:grid;grid-template-columns:1fr 1fr;gap:12px;position:relative;z-index:1}
-.stat{background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.22);border-radius:18px;padding:14px 16px}
+.stat{background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.22);border-radius:18px;padding:14px 16px;cursor:pointer} .stat:active{transform:scale(.98)}
 .stat b{font-size:29px;display:block;line-height:1.2}
 .stat small{font-size:14.5px;color:#d1fae5;display:block}
 .stat .see{margin-top:9px;background:#fff;color:#065f46;border:0;border-radius:999px;padding:5px 14px;font-size:14px;font-weight:700;font-family:inherit;cursor:pointer}
@@ -75,14 +75,14 @@ section{padding:26px 16px 4px}
 section h2{font-size:27px;font-weight:700;color:#0b2e24;line-height:1.3}
 section .ssub{color:#6b7280;font-size:16px;margin:2px 0 16px}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.svc{background:#fff;border:1px solid #e7edea;border-radius:18px;padding:16px 14px;text-align:left;box-shadow:0 3px 12px rgba(6,78,59,.06);display:flex;flex-direction:column;gap:5px}
+.svc{cursor:pointer;background:#fff;border:1px solid #e7edea;border-radius:18px;padding:16px 14px;text-align:left;box-shadow:0 3px 12px rgba(6,78,59,.06);display:flex;flex-direction:column;gap:5px}
 .svc:active{transform:scale(.98)}
 .svc .ic{width:48px;height:48px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:25px}
 .svc b{font-size:18px;color:#12261f;line-height:1.3}
 .svc p{font-size:13.5px;color:#6b7280;line-height:1.45;flex:1}
 .svc .go{color:#047857;font-weight:600;font-size:14.5px}
 .svc .cnt{font-size:12.5px;color:#9ca3af}
-.upacard{background:#fff;border:1px solid #e7edea;border-radius:20px;overflow:hidden;text-align:left;box-shadow:0 5px 16px rgba(6,78,59,.10);padding:0;width:100%}
+.upacard{cursor:pointer;background:#fff;border:1px solid #e7edea;border-radius:20px;overflow:hidden;text-align:left;box-shadow:0 5px 16px rgba(6,78,59,.10);padding:0;width:100%}
 .upacard .art{height:128px;position:relative;display:flex;align-items:center;justify-content:center;font-size:58px}
 .upacard .art:after{content:"";position:absolute;left:0;right:0;bottom:0;height:34px;background:radial-gradient(ellipse at 20% 120%,rgba(255,255,255,.55),transparent 60%),radial-gradient(ellipse at 80% 120%,rgba(255,255,255,.45),transparent 60%)}
 .upacard .num{position:absolute;top:10px;left:10px;background:#fff;color:#047857;font-weight:700;font-size:17px;width:36px;height:36px;border-radius:11px;display:flex;align-items:center;justify-content:center;z-index:2;box-shadow:0 3px 8px rgba(0,0,0,.2)}
@@ -201,7 +201,7 @@ form input:focus,form select:focus,form textarea:focus{border-color:#059669}
 .busrow small{display:block;color:#bbf7d0;font-size:13.5px;font-weight:600}
 .busrow b{font-size:17.5px;letter-spacing:.2px}
 .icongrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
-.icat{background:#fff;border:1px solid #e7edea;border-radius:18px;padding:13px 4px 11px;text-align:center;box-shadow:0 3px 10px rgba(6,78,59,.05);display:flex;flex-direction:column;align-items:center;gap:7px}
+.icat{cursor:pointer;background:#fff;border:1px solid #e7edea;border-radius:18px;padding:13px 4px 11px;text-align:center;box-shadow:0 3px 10px rgba(6,78,59,.05);display:flex;flex-direction:column;align-items:center;gap:7px}
 .icat:active{transform:scale(.96);background:#f0fdf4}
 .icat .ic{width:52px;height:52px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:27px}
 .icat b{font-size:13.5px;color:#12261f;line-height:1.3;font-weight:600}
@@ -832,10 +832,10 @@ header{min-height:62px}
    <button onclick="openCat('bus')">🚌 বাস কাউন্টার</button><button onclick="openCat('doctor')">ডাক্তার</button><button onclick="openCat('police')">থানা</button><button onclick="openCat('blood')">রক্তদান</button><button onclick="openCat('hospital')">হাসপাতাল</button><button type="button" id="installAppBtn" onclick="installPWA()" style="display:inline-flex;align-items:center;background:#047857;color:#fff;border:none;border-radius:999px;padding:7px 13px;font-weight:700;cursor:pointer;font:inherit">📱 Android App Download</button>
   </div>
   <div class="stats">
-   <div class="stat"><b>৪</b><small>উপজেলা → ইউনিয়ন → গ্রাম</small><button class="see" onclick="show('upazila')">দেখুন ›</button></div>
-   <div class="stat"><b>৬.৬১ লক্ষ</b><small>জনসংখ্যা (২০২২)</small><button class="see" onclick="renderPop();show('population')">দেখুন ›</button></div>
-   <div class="stat"><b>৩৬৭</b><small>শিক্ষা প্রতিষ্ঠান</small><button class="see" onclick="openCat('education')">দেখুন ›</button></div>
-   <div class="stat"><b>৪</b><small>সরকারি হাসপাতাল ও স্বাস্থ্য কমপ্লেক্স</small><button class="see" onclick="openCat('hospital')">দেখুন ›</button></div>
+   <div class="stat" role="button" tabindex="0" onclick="show('upazila')"><b>৪</b><small>উপজেলা → ইউনিয়ন → গ্রাম</small><button class="see" onclick="event.stopPropagation();show('upazila')">দেখুন ›</button></div>
+   <div class="stat" role="button" tabindex="0" onclick="renderPop();show('population')"><b>৬.৬১ লক্ষ</b><small>জনসংখ্যা (২০২২)</small><button class="see" onclick="event.stopPropagation();renderPop();show('population')">দেখুন ›</button></div>
+   <div class="stat" role="button" tabindex="0" onclick="openCat('education')"><b>৩৬৭</b><small>শিক্ষা প্রতিষ্ঠান</small><button class="see" onclick="event.stopPropagation();openCat('education')">দেখুন ›</button></div>
+   <div class="stat" role="button" tabindex="0" onclick="openCat('hospital')"><b>৪</b><small>সরকারি হাসপাতাল ও স্বাস্থ্য কমপ্লেক্স</small><button class="see" onclick="event.stopPropagation();openCat('hospital')">দেখুন ›</button></div>
   </div>
  </div>
  <div class="ticker"><b>🔴 সর্বশেষ সংবাদ</b><div class="mq"><p id="newsticker">খবর লোড হচ্ছে…</p></div></div>
@@ -1988,7 +1988,7 @@ function renderContributors(){
 }
 renderContributors();
 renderHome();renderSvc();renderUpa();if(location.hash&&location.hash.length>2)applyRoute();
-if(!/AmaderJhalokatiApp/.test(navigator.userAgent)&&'serviceWorker' in navigator){navigator.serviceWorker.register('sw.js?v=85',{updateViaCache:'none'}).then(function(r){try{r.update()}catch(e){}setInterval(function(){try{r.update()}catch(e){}},60000);document.addEventListener('visibilitychange',function(){if(!document.hidden){try{r.update()}catch(e){}}})}).catch(function(){});
+if(!/AmaderJhalokatiApp/.test(navigator.userAgent)&&'serviceWorker' in navigator){navigator.serviceWorker.register('sw.js?v=86',{updateViaCache:'none'}).then(function(r){try{r.update()}catch(e){}setInterval(function(){try{r.update()}catch(e){}},60000);document.addEventListener('visibilitychange',function(){if(!document.hidden){try{r.update()}catch(e){}}})}).catch(function(){});
 if('serviceWorker' in navigator){var _swReloaded=false;navigator.serviceWorker.addEventListener('controllerchange',function(){if(_swReloaded)return;_swReloaded=true;try{if(sessionStorage.getItem('aj-sw53'))return;sessionStorage.setItem('aj-sw53','1')}catch(e){}location.reload()})}}
 
 /* PRESS ANIMATION FIX v3: visible press + delayed navigation */
